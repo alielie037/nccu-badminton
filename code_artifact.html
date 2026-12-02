@@ -1,0 +1,2553 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>政大羽球野場排隊系統 | NCCU Badminton Queue</title>
+    <!-- PWA / 加入手機主畫面設定 -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="政大羽球野場">
+    <meta name="theme-color" content="#00875A">
+    <!-- 引入 Google Fonts Noto Sans TC 提升中文字體閱讀體驗 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #00875A;
+            --primary-green-dark: #006644;
+            --primary-green-light: #E3FCEF;
+            --nccu-red: #9E1B32;
+            --nccu-red-light: #FFEBE6;
+            --accent-blue: #0052CC;
+            --accent-blue-light: #DEEBFF;
+            --warning-amber: #FF991F;
+            --warning-amber-light: #FFFAE6;
+            --bg-page: #F4F5F7;
+            --bg-card: #FFFFFF;
+            --text-primary: #172B4D;
+            --text-secondary: #5E6C84;
+            --border-color: #DFE1E6;
+            --shadow-sm: 0 2px 4px rgba(9, 30, 66, 0.08);
+            --shadow-md: 0 4px 12px rgba(9, 30, 66, 0.12);
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 語言選擇入口遮罩 */
+        .lang-gate-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #006644 0%, #00875A 55%, #9E1B32 100%);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+        }
+
+        .lang-gate-card {
+            background: #FFFFFF;
+            border-radius: 24px;
+            padding: 2.25rem 2rem;
+            max-width: 440px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+            animation: modalPop 0.25s ease-out;
+        }
+
+        .lang-gate-icon {
+            font-size: 3.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .lang-gate-card h2 {
+            font-size: 1.55rem;
+            font-weight: 900;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .lang-gate-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .lang-choice-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .lang-choice-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 1rem 1.25rem;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .lang-choice-zh {
+            background-color: var(--primary-green);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(0, 135, 90, 0.3);
+        }
+
+        .lang-choice-zh:hover {
+            background-color: var(--primary-green-dark);
+            transform: translateY(-2px);
+        }
+
+        .lang-choice-en {
+            background-color: #F4F5F7;
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+
+        .lang-choice-en:hover {
+            background-color: var(--accent-blue-light);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            transform: translateY(-2px);
+        }
+
+        /* 頂部導覽列 */
+        header {
+            background: linear-gradient(135deg, var(--primary-green-dark) 0%, var(--primary-green) 70%, #00A36C 100%);
+            color: #FFFFFF;
+            padding: 1rem 1.5rem;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-inner {
+            max-width: 1380px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-logo {
+            background: rgba(255, 255, 255, 0.18);
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            backdrop-filter: blur(4px);
+        }
+
+        .brand-text h1 {
+            font-size: 1.35rem;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            line-height: 1.2;
+        }
+
+        .brand-text p {
+            font-size: 0.82rem;
+            opacity: 0.9;
+        }
+
+        /* 分頁切換按鈕 */
+        .nav-tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.18);
+            padding: 0.3rem;
+            border-radius: 12px;
+            gap: 0.25rem;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.85);
+            padding: 0.5rem 1rem;
+            border-radius: 9px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .nav-btn:hover {
+            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-btn.active {
+            background: #FFFFFF;
+            color: var(--primary-green-dark);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* 右側即時狀態與操作按鈕 */
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .live-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background-color: #36B37E;
+            box-shadow: 0 0 0 3px rgba(54, 179, 126, 0.35);
+            animation: pulseDot 2s infinite;
+        }
+
+        #clockDisplay {
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+            font-size: 0.9rem;
+            background: rgba(0, 0, 0, 0.18);
+            padding: 0.3rem 0.6rem;
+            border-radius: 8px;
+        }
+
+        header .btn-outline {
+            background: rgba(255, 255, 255, 0.14);
+            color: #FFFFFF;
+            border-color: rgba(255, 255, 255, 0.35);
+        }
+
+        header .btn-outline:hover {
+            background: #FFFFFF;
+            color: var(--primary-green-dark);
+        }
+
+        /* 通用按鈕樣式 */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            padding: 0.55rem 1rem;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1.5px solid transparent;
+            transition: all 0.18s ease;
+            font-family: inherit;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-sm {
+            padding: 0.38rem 0.75rem;
+            font-size: 0.84rem;
+            border-radius: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-green);
+            color: #FFFFFF;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-green-dark);
+        }
+
+        .btn-danger {
+            background-color: var(--nccu-red);
+            color: #FFFFFF;
+        }
+
+        .btn-danger:hover {
+            background-color: #7D1426;
+        }
+
+        .btn-outline {
+            background-color: #FFFFFF;
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+
+        .btn-outline:hover {
+            background-color: #F4F5F7;
+            border-color: #C1C7D0;
+        }
+
+        .btn-icon {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.25rem 0.45rem;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+
+        .btn-icon:hover {
+            background: var(--nccu-red-light);
+            color: var(--nccu-red);
+        }
+
+        /* 主容器 */
+        main {
+            max-width: 1380px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1.5rem;
+            flex: 1;
+        }
+
+        .tab-section {
+            display: none;
+        }
+
+        .tab-section.active {
+            display: block;
+            animation: fadeIn 0.22s ease;
+        }
+
+        /* 頂部統計列 */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 1rem 1.25rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-label {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            font-weight: 700;
+        }
+
+        .stat-value {
+            font-size: 1.65rem;
+            font-weight: 900;
+            color: var(--primary-green-dark);
+            margin-top: 0.15rem;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            background: var(--primary-green-light);
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 看板雙欄佈局 */
+        .board-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .board-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel-box {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1.1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid #F4F5F7;
+            flex-wrap: wrap;
+        }
+
+        .panel-title {
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: var(--text-primary);
+        }
+
+        /* 場地卡片網格 */
+        .courts-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.15rem;
+        }
+
+        .court-card {
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            background: #FFFFFF;
+            transition: all 0.2s;
+        }
+
+        .court-card.in-use {
+            border-color: var(--primary-green);
+            box-shadow: 0 4px 12px rgba(0, 135, 90, 0.1);
+        }
+
+        .court-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .court-title {
+            font-size: 1.1rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .court-tag {
+            font-size: 0.78rem;
+            padding: 0.18rem 0.55rem;
+            border-radius: 6px;
+            background: var(--accent-blue-light);
+            color: var(--accent-blue);
+            font-weight: 700;
+        }
+
+        .status-badge {
+            font-size: 0.8rem;
+            font-weight: 800;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+        }
+
+        .status-playing {
+            background: var(--primary-green-light);
+            color: var(--primary-green-dark);
+        }
+
+        .status-waiting {
+            background: var(--warning-amber-light);
+            color: #B26200;
+        }
+
+        .status-free {
+            background: #F4F5F7;
+            color: var(--text-secondary);
+        }
+
+        /* 擬真羽球場地視覺 */
+        .badminton-court-visual {
+            background: linear-gradient(180deg, #1F8E5A 0%, #19784B 100%);
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 1rem;
+            min-height: 175px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+            color: #FFFFFF;
+        }
+
+        .team-row {
+            display: flex;
+            justify-content: space-around;
+            gap: 0.6rem;
+            z-index: 2;
+        }
+
+        .player-chip {
+            background: rgba(255, 255, 255, 0.96);
+            color: var(--text-primary);
+            padding: 0.42rem 0.85rem;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+            text-align: center;
+            flex: 1;
+            max-width: 165px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .court-net {
+            border-top: 2px dashed rgba(255, 255, 255, 0.85);
+            margin: 0.65rem 0;
+            position: relative;
+            display: flex;
+            justify-content: center;
+        }
+
+        .court-net span {
+            background: #FFFFFF;
+            color: var(--primary-green-dark);
+            font-size: 0.72rem;
+            font-weight: 900;
+            padding: 0.1rem 0.55rem;
+            border-radius: 999px;
+            margin-top: -0.65rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .empty-court-msg {
+            margin: auto;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.95);
+            font-weight: 700;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .court-footer {
+            margin-top: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .match-timer {
+            font-variant-numeric: tabular-nums;
+            font-weight: 800;
+            font-size: 0.92rem;
+            color: var(--text-primary);
+            background: #F4F5F7;
+            padding: 0.32rem 0.7rem;
+            border-radius: 8px;
+        }
+
+        .match-timer.overtime {
+            background: var(--nccu-red-light);
+            color: var(--nccu-red);
+            animation: pulseDot 1.5s infinite;
+        }
+
+        /* 報隊表單區 */
+        .register-card {
+            background: #F8FAFC;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .register-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+        }
+
+        .register-header h3 {
+            font-size: 1rem;
+            font-weight: 900;
+            color: var(--text-primary);
+        }
+
+        .register-sub {
+            font-size: 0.78rem;
+            background: var(--primary-green-light);
+            color: var(--primary-green-dark);
+            padding: 0.15rem 0.5rem;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+
+        .court-radio-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.6rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .court-radio-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.55rem 0.65rem;
+            background: #FFFFFF;
+            border: 1.5px solid var(--border-color);
+            border-radius: 9px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .court-radio-label:has(input:checked) {
+            border-color: var(--primary-green);
+            background: var(--primary-green-light);
+            color: var(--primary-green-dark);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.6rem;
+            margin-bottom: 0.65rem;
+        }
+
+        @media (max-width: 480px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.58rem 0.75rem;
+            border: 1.5px solid var(--border-color);
+            border-radius: 9px;
+            font-size: 0.92rem;
+            font-family: inherit;
+            background: #FFFFFF;
+            color: var(--text-primary);
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 3px rgba(0, 135, 90, 0.15);
+        }
+
+        .shuttle-reminder {
+            background: var(--warning-amber-light);
+            border-left: 3.5px solid var(--warning-amber);
+            padding: 0.55rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            color: #7A4F01;
+            font-weight: 700;
+            margin: 0.65rem 0 0.85rem;
+        }
+
+        /* 雙場地獨立排隊序列 */
+        .dual-queues-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+        }
+
+        .dual-queues-header h3 {
+            font-size: 1rem;
+            font-weight: 900;
+        }
+
+        .dual-queues-hint {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .dual-queues-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.85rem;
+        }
+
+        @media (max-width: 640px) {
+            .dual-queues-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .queue-column {
+            background: #F8FAFC;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.75rem;
+        }
+
+        .queue-col-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.65rem;
+            padding-bottom: 0.45rem;
+            border-bottom: 1.5px solid var(--border-color);
+            font-weight: 900;
+            font-size: 0.92rem;
+        }
+
+        .queue-count-badge {
+            background: var(--primary-green);
+            color: #FFFFFF;
+            font-size: 0.75rem;
+            padding: 0.12rem 0.5rem;
+            border-radius: 999px;
+        }
+
+        .queue-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+
+        .queue-item {
+            background: #FFFFFF;
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.6rem 0.65rem;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            transition: all 0.15s;
+        }
+
+        .queue-item.next-up {
+            border-color: var(--primary-green);
+            background: #F3FBF7;
+        }
+
+        .queue-item.busy-other-court {
+            background: #FFFBEB;
+            border-color: #FCD34D;
+            opacity: 0.88;
+        }
+
+        .queue-rank {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            background: #E2E8F0;
+            color: var(--text-primary);
+            font-weight: 900;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .queue-item.next-up .queue-rank {
+            background: var(--primary-green);
+            color: #FFFFFF;
+        }
+
+        .queue-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .queue-players {
+            font-weight: 800;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        .queue-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.3rem;
+            margin-top: 0.25rem;
+            font-size: 0.74rem;
+            align-items: center;
+        }
+
+        .badge-level {
+            background: #EDF2F7;
+            color: #4A5568;
+            padding: 0.1rem 0.42rem;
+            border-radius: 5px;
+            font-weight: 700;
+        }
+
+        .badge-busy {
+            background: #FEF3C7;
+            color: #B45309;
+            padding: 0.1rem 0.42rem;
+            border-radius: 5px;
+            font-weight: 800;
+        }
+
+        .queue-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            flex-shrink: 0;
+        }
+
+        /* 完賽紀錄表格 */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+
+        th, td {
+            padding: 0.8rem 0.9rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: #F8FAFC;
+            font-weight: 800;
+            color: var(--text-secondary);
+        }
+
+        /* 野場公約卡片 */
+        .rules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .rule-card {
+            background: #FFFFFF;
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            border: 1px solid var(--border-color);
+            border-top: 4px solid var(--primary-green);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .rule-card h3 {
+            font-size: 1.05rem;
+            font-weight: 900;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .rule-card ul {
+            padding-left: 1.25rem;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            font-size: 0.92rem;
+        }
+
+        /* 勝負結算選擇按鈕 */
+        .winner-select-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .winner-choice-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.85rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background: #FFFFFF;
+            font-size: 0.98rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
+        }
+
+        .winner-choice-btn:hover {
+            border-color: var(--primary-green);
+            background: var(--primary-green-light);
+        }
+
+        /* Toast 通知 */
+        .toast-container {
+            position: fixed;
+            bottom: 1.25rem;
+            right: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            z-index: 9998;
+            max-width: 90vw;
+        }
+
+        .toast {
+            background: #FFFFFF;
+            color: var(--text-primary);
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            border-left: 4px solid var(--primary-green);
+            font-size: 0.9rem;
+            font-weight: 700;
+            animation: slideInRight 0.22s ease;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.94); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* 投影機大螢幕模式優化 */
+        body.projector-mode {
+            font-size: 112%;
+        }
+        body.projector-mode .badminton-court-visual {
+            min-height: 240px;
+        }
+        body.projector-mode .player-chip {
+            font-size: 1.15rem;
+            padding: 0.55rem 0.9rem;
+        }
+
+        /* 手機版快捷分享按鈕列 */
+        .mobile-quick-bar {
+            display: none;
+            margin-bottom: 1rem;
+            gap: 0.5rem;
+        }
+
+        @media (max-width: 640px) {
+            header { padding: 0.85rem 1rem; }
+            .brand-text h1 { font-size: 1.15rem; }
+            .nav-tabs { width: 100%; justify-content: space-between; }
+            .nav-btn { flex: 1; justify-content: center; padding: 0.45rem 0.5rem; font-size: 0.85rem; }
+            .header-status { display: none; }
+            .mobile-quick-bar { display: flex; }
+            main { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 進入前雙語選擇遮罩 -->
+    <div class="lang-gate-overlay" id="langGateOverlay">
+        <div class="lang-gate-card">
+            <div class="lang-gate-icon">🏸</div>
+            <h2>政大羽球野場排隊系統</h2>
+            <p>NCCU Badminton Open Court Queue System</p>
+            <div class="lang-choice-group">
+                <button type="button" class="lang-choice-btn lang-choice-zh" onclick="selectLanguage('zh')">
+                    🇹🇼 繁體中文版
+                </button>
+                <button type="button" class="lang-choice-btn lang-choice-en" onclick="selectLanguage('en')">
+                    🌐 English Version
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 頂部導覽列 -->
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo">🏸</div>
+                <div class="brand-text">
+                    <h1 id="headerTitleText">政大羽球野場排隊系統</h1>
+                    <p id="headerSubtitleText">體育館野場即時雙打報隊與場次輪替看板</p>
+                </div>
+            </div>
+
+            <nav class="nav-tabs">
+                <button class="nav-btn active" data-tab="board" id="navBtnBoard" onclick="switchTab('board')">🏸 即時看板</button>
+                <button class="nav-btn" data-tab="history" id="navBtnHistory" onclick="switchTab('history')">📋 完賽紀錄</button>
+                <button class="nav-btn" data-tab="rules" id="navBtnRules" onclick="switchTab('rules')">📖 野場公約</button>
+            </nav>
+
+            <!-- 右側即時狀態與大螢幕/語言切換 -->
+            <div class="header-status">
+                <span class="live-dot" id="syncStatusDot"></span>
+                <span id="syncStatusText" style="font-size: 0.8rem; font-weight: 700;">即時連線中</span>
+                <span id="clockDisplay">14:30:00</span>
+                <button class="btn btn-sm btn-outline" id="shareQrBtn" onclick="openShareModal()" title="顯示 QR Code 與加入桌面教學">
+                    📱 分享 / 加入桌面
+                </button>
+                <button class="btn btn-sm btn-outline" id="langSwitchBtn" onclick="toggleLanguage()" title="Switch Language / 切換語言">
+                    🌐 English
+                </button>
+                <button class="btn btn-sm btn-outline" id="projectorBtn" onclick="toggleProjectorMode()">
+                    🖥️ 投影模式
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main>
+        <!-- 手機版頂部快捷操作列（QR Code 分享 / 切換語言） -->
+        <div class="mobile-quick-bar">
+            <button class="btn btn-sm btn-primary" style="flex: 1;" id="mobileShareQrBtn" onclick="openShareModal()">
+                📱 掃碼分享 / 加入手機桌面
+            </button>
+            <button class="btn btn-sm btn-outline" id="mobileLangSwitchBtn" onclick="toggleLanguage()">
+                🌐 EN
+            </button>
+        </div>
+
+        <!-- =====================================
+             分頁一：即時看板 (場地 + 報隊系統)
+             ===================================== -->
+        <section id="tab-board" class="tab-section active">
+            <!-- 數據總覽 -->
+            <div class="stats-bar">
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label" id="statLabelCourts">使用中場地</div>
+                        <div class="stat-value" id="statActiveCourts">1 / 2</div>
+                    </div>
+                    <div class="stat-icon">🏟️</div>
+                </div>
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label" id="statLabelQueue">目前排隊組數</div>
+                        <div class="stat-value" id="statQueueCount">5 組</div>
+                    </div>
+                    <div class="stat-icon">👥</div>
+                </div>
+            </div>
+
+            <div class="board-grid">
+                <!-- 左欄：場地即時戰況 -->
+                <div class="panel-box">
+                    <div class="panel-header">
+                        <h2 class="panel-title" id="courtsTitleText">🏟️ 場地即時戰況</h2>
+                        <button class="btn btn-outline btn-sm" id="resetDemoBtn" onclick="resetDemoData()">
+                            🔄 重置範例資料
+                        </button>
+                    </div>
+                    <div class="courts-grid" id="courtsContainer"></div>
+                </div>
+
+                <!-- 右欄：雙打報隊與獨立排隊清單 -->
+                <div class="panel-box">
+                    <div class="panel-header">
+                        <h2 class="panel-title" id="queuePanelTitleText">📝 現場報隊與排隊清單</h2>
+                    </div>
+
+                    <!-- 報隊表單 -->
+                    <form class="register-card" onsubmit="handleRegister(event)">
+                        <div class="register-header">
+                            <h3 id="regFormTitleText">雙打組隊報隊（2 人一組）</h3>
+                            <span class="register-sub" id="regFormSubText">多人手機即時同步</span>
+                        </div>
+
+                        <div class="court-radio-group">
+                            <label class="court-radio-label">
+                                <input type="radio" name="targetCourt" value="1" checked>
+                                <span id="radioCourt1Text">🧱 報名「靠牆場」</span>
+                            </label>
+                            <label class="court-radio-label">
+                                <input type="radio" name="targetCourt" value="2">
+                                <span id="radioCourt2Text">🏸 報名「非靠牆場」</span>
+                            </label>
+                        </div>
+
+                        <div class="form-row">
+                            <input type="text" id="p1Input" class="form-input" placeholder="隊員 1 (例: 陳同學)" required>
+                            <input type="text" id="p2Input" class="form-input" placeholder="隊員 2 (例: 林同學)" required>
+                        </div>
+
+                        <select id="levelSelect" class="form-select">
+                            <option value="新手友善局" id="optBeginner">程度：🌱 新手友善局</option>
+                            <option value="一般對抗局" id="optRegular" selected>程度：🔥 一般對抗局</option>
+                        </select>
+
+                        <div class="shuttle-reminder" id="shuttleReminderText">
+                            🏸 報名提醒：每組上場需自備一顆新球，或至少羽毛大致完整的球。
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%;" id="submitQueueBtn">
+                            ➕ 加入所選場地排隊序列
+                        </button>
+                    </form>
+
+                    <!-- 雙場地各自獨立排隊序列 -->
+                    <div class="dual-queues-header">
+                        <h3 id="dualQueueTitleText">各場地獨立排隊序列</h3>
+                        <span class="dual-queues-hint" id="dualQueueHintText">若隊伍正在另一場出戰，輪到時自動跳過</span>
+                    </div>
+
+                    <div class="dual-queues-grid">
+                        <!-- 靠牆場排隊 -->
+                        <div class="queue-column">
+                            <div class="queue-col-header">
+                                <span id="colCourt1Title">🧱 靠牆場排隊</span>
+                                <span class="queue-count-badge" id="countCourt1Badge">2 組</span>
+                            </div>
+                            <div class="queue-list" id="queueListCourt1"></div>
+                        </div>
+
+                        <!-- 非靠牆場排隊 -->
+                        <div class="queue-column">
+                            <div class="queue-col-header">
+                                <span id="colCourt2Title">🏸 非靠牆場排隊</span>
+                                <span class="queue-count-badge" id="countCourt2Badge">3 組</span>
+                            </div>
+                            <div class="queue-list" id="queueListCourt2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================
+             分頁二：完賽紀錄
+             ===================================== -->
+        <section id="tab-history" class="tab-section">
+            <div class="panel-box">
+                <div class="panel-header">
+                    <h2 class="panel-title" id="historyTitleText">📋 今日場次輪替與完賽紀錄</h2>
+                    <button class="btn btn-outline btn-sm" id="clearHistoryBtn" onclick="clearHistory()">🗑️ 清空紀錄</button>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th id="thMatchNo">場次編號</th>
+                                <th id="thCourt">使用場地</th>
+                                <th id="thLevel">強度分級</th>
+                                <th id="thPlayers">對戰組合與勝敗結果</th>
+                                <th id="thDuration">對戰時長</th>
+                                <th id="thEndTime">完賽時間</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================
+             分頁三：野場公約
+             ===================================== -->
+        <section id="tab-rules" class="tab-section">
+            <div class="panel-box">
+                <div class="panel-header">
+                    <h2 class="panel-title" id="rulesTitleText">📖 政大羽球野場排隊與輪替公約</h2>
+                </div>
+                <div class="rules-grid" id="rulesContentArea"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 右下角 Toast 通知容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- 自訂 Modal 對話框（支援 QR Code 分享、勝負結算與重置確認） -->
+    <div class="modal-backdrop" id="customModal" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 1rem;" onclick="if(event.target === this) closeModal()">
+        <div class="modal-dialog" style="background: #ffffff; border-radius: 16px; width: 100%; max-width: 460px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15); overflow: hidden; animation: modalPop 0.2s ease-out;">
+            <div class="modal-header" style="padding: 1.1rem 1.25rem; border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; background: #F8FAFC;">
+                <h3 id="modalTitle" style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #0F172A;">標題</h3>
+                <button type="button" onclick="closeModal()" style="background: none; border: none; font-size: 1.25rem; color: #64748B; cursor: pointer; padding: 0.2rem 0.4rem; border-radius: 6px;">✕</button>
+            </div>
+            <div id="modalBody" style="padding: 1.25rem; color: #334155; font-size: 0.95rem; max-height: 75vh; overflow-y: auto;"></div>
+            <div id="modalFooter" style="padding: 0.9rem 1.25rem; border-top: 1px solid #E2E8F0; display: flex; justify-content: flex-end; gap: 0.5rem; background: #F8FAFC;"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        /* =========================================
+           0. 雙語字典與語系控制 (i18n Support)
+           ========================================= */
+        let currentLang = 'zh'; // 'zh' | 'en'
+
+        const I18N = {
+            zh: {
+                pageTitle: '政大羽球野場排隊系統 | NCCU Badminton Queue',
+                headerTitle: '政大羽球野場排隊系統',
+                headerSubtitle: '體育館野場即時雙打報隊與場次輪替看板',
+                navBoard: '🏸 即時看板',
+                navHistory: '📋 完賽紀錄',
+                navRules: '📖 野場公約',
+                syncLive: '雲端即時同步中',
+                syncLocal: '本機模式',
+                shareQrBtn: '📱 分享 / 加入桌面',
+                mobileShareQrBtn: '📱 掃碼分享 / 加入手機桌面',
+                langSwitchBtn: '🌐 English',
+                mobileLangSwitchBtn: '🌐 EN',
+                projectorBtn: '🖥️ 投影模式',
+                statCourts: '使用中場地',
+                statQueue: '目前排隊組數',
+                teamUnit: '組',
+                courtsTitle: '🏟️ 場地即時戰況',
+                resetDemoBtn: '🔄 重置範例資料',
+                queuePanelTitle: '📝 現場報隊與排隊清單',
+                regFormTitle: '雙打組隊報隊（2 人一組）',
+                regFormSub: '多人手機即時同步',
+                radioCourt1: '🧱 報名「靠牆場」',
+                radioCourt2: '🏸 報名「非靠牆場」',
+                p1Placeholder: '隊員 1 (例: 陳同學)',
+                p2Placeholder: '隊員 2 (例: 林同學)',
+                optBeginner: '程度：🌱 新手友善局',
+                optRegular: '程度：🔥 一般對抗局',
+                shuttleReminder: '🏸 報名提醒：每組上場需自備一顆新球，或至少羽毛大致完整的球。',
+                submitQueueBtn: '➕ 加入所選場地排隊序列',
+                dualQueueTitle: '各場地獨立排隊序列',
+                dualQueueHint: '若隊伍正在另一場出戰，輪到時自動跳過',
+                colCourt1: '🧱 靠牆場排隊',
+                colCourt2: '🏸 非靠牆場排隊',
+                historyTitle: '📋 今日場次輪替與完賽紀錄',
+                clearHistoryBtn: '🗑️ 清空紀錄',
+                thMatchNo: '場次編號',
+                thCourt: '使用場地',
+                thLevel: '強度分級',
+                thPlayers: '對戰組合與勝敗結果',
+                thDuration: '對戰時長',
+                thEndTime: '完賽時間',
+                noHistory: '尚無完賽紀錄',
+                rulesTitle: '📖 政大羽球野場排隊與輪替公約',
+                courtNames: { 1: '靠牆場', 2: '非靠牆場' },
+                levels: { '新手友善局': '新手友善局', '一般對抗局': '一般對抗局' },
+                badgePlaying: '● 雙打進行中',
+                badgeWaitingChallenger: '◐ 等待對手補位',
+                badgeFree: '○ 空場待命',
+                finishMatchBtn: '🏆 結算勝負 / 勝隊留場',
+                waitingChallengerBox: '⏳ 等待挑戰組補位（缺 1 組）',
+                clearCourtBtn: '清空場地',
+                assignNextSubBtn: '⚡ 安排本場下一順位補位',
+                pleaseRegisterSub: (c) => `請報名「${c}」補位`,
+                emptyCourtTitle: '空場待命（需 2 組雙打對戰）',
+                emptyNoQueue: (c) => `目前「${c}」無人排隊，請於右側報隊`,
+                emptyTwoReady: (t1, t2) => `可安排：${t1} vs ${t2}`,
+                emptyOneReady: (t1) => `目前本場僅 1 組可出戰：${t1}`,
+                emptyAllBusy: '排隊中隊伍皆正在另一場出戰中',
+                statusIdle: '狀態：閒置中',
+                assignQueueBtn: '⚡ 安排本場排隊隊伍上場',
+                waitRegBtn: '等待本場報隊',
+                queueEmpty: '目前無排隊隊伍',
+                busyTag: (c) => `⚠️ 正在「${c}」出戰（輪到將自動跳過）`,
+                nextTag: '🔔 下一順位補位',
+                putOnCourtBtn: '上場',
+                overtimeSuffix: '(建議輪替)',
+                modalCancel: '取消',
+                modalClose: '關閉',
+                modalContinue: '取消 / 繼續比賽',
+                modalConfirmReset: '確定重置',
+                resetModalTitle: '重置課堂展示資料',
+                resetModalBody: '這將會把所有連線手機上的場地、排隊名單與紀錄恢復成預設的展示狀態，確定要執行嗎？',
+                finishModalTitle: (c) => `結算 ${c} 勝負（勝隊留場）`,
+                finishModalPrompt: '請點選本局獲勝的隊伍（勝隊將留在場上繼續迎戰）：',
+                teamWinBtn: (t) => `🏆 ${t} 獲勝`,
+                stayCourtTag: '留場衛冕 ➔',
+                finishNextEmpty: (c) => `目前「${c}」無其他可補位隊伍，敗隊下場後勝隊將留在場上等待挑戰者。`,
+                finishNextReady: (t, skipHtml) => `敗隊下場後，將自動由本場排隊序列的 <strong>「${t}」</strong> 補位上場對戰！${skipHtml}`,
+                finishSkipHtml: (names) => `（將自動跳過正在另一場出戰的 <strong>${names}</strong>）`,
+                shareModalTitle: '📱 現場掃碼加入 & 釘選至手機桌面',
+                shareModalBody: (url) => `
+                    <div style="text-align: center; margin-bottom: 1rem;">
+                        <div style="background: white; padding: 12px; border-radius: 14px; border: 2px solid var(--border-color); display: inline-block; box-shadow: var(--shadow-sm);">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}" alt="QR Code" width="180" height="180" style="display: block; border-radius: 8px;" onerror="this.src='https://placehold.co/180x180/E3FCEF/00875A?text=QR+Code'">
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                            球友用手機相機掃描上方 QR Code，即可進入同一份即時排隊看板！
+                        </p>
+                        <div style="display: flex; gap: 0.4rem; margin-top: 0.6rem;">
+                            <input type="text" id="shareUrlInput" class="form-input" value="${escapeHTML(url)}" readonly style="font-size: 0.8rem; background: #F4F5F7;">
+                            <button type="button" class="btn btn-primary btn-sm" onclick="copyShareUrl()" style="white-space: nowrap;">📋 複製網址</button>
+                        </div>
+                    </div>
+                    <div style="background: #F8F9FA; border-radius: 12px; padding: 0.85rem 1rem; border-left: 4px solid var(--primary-green); font-size: 0.85rem; line-height: 1.55;">
+                        <div style="font-weight: 900; color: var(--text-primary); margin-bottom: 0.35rem;">📲 如何加入手機桌面（每晚免搜尋直接點開）：</div>
+                        <div style="margin-bottom: 0.3rem;"><strong>🍎 iPhone (Safari)：</strong>點擊底部中央「<strong>分享按鈕 ⬆️</strong>」➔ 往下滑點選「<strong>加入主畫面 ➕</strong>」。</div>
+                        <div><strong>🤖 Android (Chrome)：</strong>點擊右上角「<strong>⋮ 選單</strong>」➔ 點選「<strong>加到主畫面 / 安裝應用程式</strong>」。</div>
+                    </div>
+                `,
+                rulesHTML: `
+                    <div class="rule-card">
+                        <h3>⏱️ 1. 雙打賽制與勝者留場制</h3>
+                        <ul>
+                            <li>政大野場全面採 <strong>雙打對戰（2 vs 2）</strong>，採 <strong>21 分制一局定勝負</strong>（20 平手後須連得 2 分，<strong>至多加分到 30 分</strong>，先到 30 分者勝）。</li>
+                            <li>採 <strong>勝隊留場制</strong>：每局結束後，<strong>勝隊繼續留在場上</strong>迎接下一組挑戰，<strong>敗隊下場</strong>（若要繼續打須重新登記排隊）。</li>
+                        </ul>
+                    </div>
+                    <div class="rule-card" style="border-top-color: var(--nccu-red);">
+                        <h3>📋 2. 雙場獨立排隊與自動跳過規則</h3>
+                        <ul>
+                            <li>「靠牆場」與「非靠牆場」各有獨立的排隊序列，報隊時須指定欲排隊的場地（可同時報名兩場）。</li>
+                            <li><strong>跨場重複報隊自動跳過</strong>：若某組隊伍同時報名兩場，當其中一場輪到他們時，若該組<strong>正在另一場比賽（或留場待戰）中</strong>無法出戰，系統將<strong>直接跳過該隊</strong>，由下一順位優先遞補上場。</li>
+                            <li>若現場無人排隊，原四位球友可自行協調繼續切磋。</li>
+                        </ul>
+                    </div>
+                    <div class="rule-card" style="border-top-color: var(--accent-blue);">
+                        <h3>👟 3. 球場禮儀、用球與安全</h3>
+                        <ul>
+                            <li>進入室內木質地板球場<strong>請盡量穿著不會傷害木地板的鞋</strong>，共同愛護球場地板。</li>
+                            <li><strong>自備比賽用球</strong>：報名上場請自備<strong>一顆新球，或至少羽毛大致完整的球</strong>。</li>
+                            <li>撿球時請留意鄰近場地對打狀況，切勿直接穿越正在進行比賽的場地後方。</li>
+                        </ul>
+                    </div>
+                `
+            },
+            en: {
+                pageTitle: 'NCCU Badminton Open Court Queue | 政大羽球野場排隊系統',
+                headerTitle: 'NCCU Badminton Open Court Queue',
+                headerSubtitle: 'Gymnasium Open Court Real-Time Doubles Queue & Rotation Board',
+                navBoard: '🏸 Live Board',
+                navHistory: '📋 Match History',
+                navRules: '📖 Court Rules',
+                syncLive: 'Live Cloud Sync',
+                syncLocal: 'Offline Mode',
+                shareQrBtn: '📱 QR / Add to Home',
+                mobileShareQrBtn: '📱 Share QR / Add to Home Screen',
+                langSwitchBtn: '🌐 繁體中文',
+                mobileLangSwitchBtn: '🌐 中文',
+                projectorBtn: '🖥️ Projector Mode',
+                statCourts: 'Active Courts',
+                statQueue: 'Teams in Queue',
+                teamUnit: 'Teams',
+                courtsTitle: '🏟️ Live Court Status',
+                resetDemoBtn: '🔄 Reset Demo Data',
+                queuePanelTitle: '📝 Doubles Sign-Up & Queues',
+                regFormTitle: 'Doubles Registration (2 Players / Team)',
+                regFormSub: 'Multi-Phone Real-Time Sync',
+                radioCourt1: '🧱 Wall Court',
+                radioCourt2: '🏸 Non-Wall Court',
+                p1Placeholder: 'Player 1 (e.g., Alex)',
+                p2Placeholder: 'Player 2 (e.g., Sam)',
+                optBeginner: 'Level: 🌱 Beginner Friendly',
+                optRegular: 'Level: 🔥 Regular Competitive',
+                shuttleReminder: '🏸 Reminder: Each team must bring 1 new shuttlecock or one with mostly intact feathers.',
+                submitQueueBtn: '➕ Join Selected Court Queue',
+                dualQueueTitle: 'Independent Court Queues',
+                dualQueueHint: 'Teams playing on the other court are auto-skipped',
+                colCourt1: '🧱 Wall Court Queue',
+                colCourt2: '🏸 Non-Wall Court Queue',
+                historyTitle: '📋 Today\'s Completed Matches',
+                clearHistoryBtn: '🗑️ Clear History',
+                thMatchNo: 'Match #',
+                thCourt: 'Court',
+                thLevel: 'Level',
+                thPlayers: 'Matchup & Result',
+                thDuration: 'Duration',
+                thEndTime: 'Finished At',
+                noHistory: 'No completed matches yet',
+                rulesTitle: '📖 NCCU Open Court Queue & Rotation Rules',
+                courtNames: { 1: 'Wall Court', 2: 'Non-Wall Court' },
+                levels: { '新手友善局': 'Beginner Friendly', '一般對抗局': 'Regular Competitive' },
+                badgePlaying: '● Doubles in Progress',
+                badgeWaitingChallenger: '◐ Waiting for Challenger',
+                badgeFree: '○ Available',
+                finishMatchBtn: '🏆 Finish Match / Winner Stays',
+                waitingChallengerBox: '⏳ Waiting for 1 Challenger Team',
+                clearCourtBtn: 'Clear Court',
+                assignNextSubBtn: '⚡ Call Next Challenger',
+                pleaseRegisterSub: (c) => `Sign up for "${c}" to challenge`,
+                emptyCourtTitle: 'Court Open (2 Doubles Teams Needed)',
+                emptyNoQueue: (c) => `No teams queued for "${c}". Register on the right.`,
+                emptyTwoReady: (t1, t2) => `Ready: ${t1} vs ${t2}`,
+                emptyOneReady: (t1) => `1 team ready: ${t1} (need 1 more)`,
+                emptyAllBusy: 'Queued teams are currently playing on the other court',
+                statusIdle: 'Status: Idle',
+                assignQueueBtn: '⚡ Call Queued Teams to Court',
+                waitRegBtn: 'Waiting for Sign-ups',
+                queueEmpty: 'No teams in queue',
+                busyTag: (c) => `⚠️ Playing on "${c}" (Auto-skip if called)`,
+                nextTag: '🔔 Next Up',
+                putOnCourtBtn: 'Play',
+                overtimeSuffix: '(Rotate Soon)',
+                modalCancel: 'Cancel',
+                modalClose: 'Close',
+                modalContinue: 'Cancel / Keep Playing',
+                modalConfirmReset: 'Confirm Reset',
+                resetModalTitle: 'Reset Classroom Demo Data',
+                resetModalBody: 'This will restore all synced phones to default demo data. Continue?',
+                finishModalTitle: (c) => `Finish Match on ${c} (Winner Stays)`,
+                finishModalPrompt: 'Select the winning team (winners stay on court for the next match):',
+                teamWinBtn: (t) => `🏆 ${t} Wins`,
+                stayCourtTag: 'Stay on Court ➔',
+                finishNextEmpty: (c) => `No eligible challengers in "${c}" queue. Winners will stay on court awaiting challengers.`,
+                finishNextReady: (t, skipHtml) => `Losers rotate off; next up from queue: <strong>"${t}"</strong>!${skipHtml}`,
+                finishSkipHtml: (names) => ` (Auto-skipping <strong>${names}</strong> currently on the other court)`,
+                shareModalTitle: '📱 Scan QR Code & Add to Home Screen',
+                shareModalBody: (url) => `
+                    <div style="text-align: center; margin-bottom: 1rem;">
+                        <div style="background: white; padding: 12px; border-radius: 14px; border: 2px solid var(--border-color); display: inline-block; box-shadow: var(--shadow-sm);">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}" alt="QR Code" width="180" height="180" style="display: block; border-radius: 8px;" onerror="this.src='https://placehold.co/180x180/E3FCEF/00875A?text=QR+Code'">
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                            Scan this QR code with your phone camera to join the live synced queue board!
+                        </p>
+                        <div style="display: flex; gap: 0.4rem; margin-top: 0.6rem;">
+                            <input type="text" id="shareUrlInput" class="form-input" value="${escapeHTML(url)}" readonly style="font-size: 0.8rem; background: #F4F5F7;">
+                            <button type="button" class="btn btn-primary btn-sm" onclick="copyShareUrl()" style="white-space: nowrap;">📋 Copy Link</button>
+                        </div>
+                    </div>
+                    <div style="background: #F8F9FA; border-radius: 12px; padding: 0.85rem 1rem; border-left: 4px solid var(--primary-green); font-size: 0.85rem; line-height: 1.55;">
+                        <div style="font-weight: 900; color: var(--text-primary); margin-bottom: 0.35rem;">📲 Add to Home Screen for Quick Access Every Night:</div>
+                        <div style="margin-bottom: 0.3rem;"><strong>🍎 iPhone (Safari):</strong> Tap the <strong>Share icon ⬆️</strong> at the bottom ➔ Scroll down and tap <strong>"Add to Home Screen ➕"</strong>.</div>
+                        <div><strong>🤖 Android (Chrome):</strong> Tap <strong>⋮ Menu</strong> at top right ➔ Tap <strong>"Add to Home screen / Install app"</strong>.</div>
+                    </div>
+                `,
+                rulesHTML: `
+                    <div class="rule-card">
+                        <h3>⏱️ 1. Doubles Format & Winner-Stays Rule</h3>
+                        <ul>
+                            <li>All matches are <strong>Doubles (2 vs 2)</strong>, played to <strong>21 points (1 game)</strong>. At 20–20, win by 2 points, <strong>capped at 30 points</strong>.</li>
+                            <li><strong>Winner-Stays Rotation</strong>: After each game, the <strong>winning team stays on court</strong> to face the next challengers, while the <strong>losing team rotates off</strong> (and must re-register to play again).</li>
+                        </ul>
+                    </div>
+                    <div class="rule-card" style="border-top-color: var(--nccu-red);">
+                        <h3>📋 2. Separate Court Queues & Auto-Skip</h3>
+                        <ul>
+                            <li><strong>Wall Court</strong> and <strong>Non-Wall Court</strong> maintain independent queues. Select your target court when signing up (you may queue for both).</li>
+                            <li><strong>Cross-Court Auto-Skip</strong>: If a team queues for both courts and is <strong>currently playing (or waiting) on the other court</strong> when called, the system <strong>automatically skips</strong> them for the next available team.</li>
+                            <li>If no teams are waiting in queue, the 4 players may agree to play another set.</li>
+                        </ul>
+                    </div>
+                    <div class="rule-card" style="border-top-color: var(--accent-blue);">
+                        <h3>👟 3. Court Etiquette, Shuttlecocks & Safety</h3>
+                        <ul>
+                            <li>Please wear <strong>non-marking shoes</strong> that will not damage the indoor wooden court floor.</li>
+                            <li><strong>Bring Your Own Shuttlecock</strong>: Each team must provide <strong>1 new shuttlecock or one with mostly intact feathers</strong> when stepping on court.</li>
+                            <li>Watch out for ongoing rallies on adjacent courts when retrieving shuttlecocks; never walk behind active baselines.</li>
+                        </ul>
+                    </div>
+                `
+            }
+        };
+
+        function t(key, ...args) {
+            const val = I18N[currentLang][key];
+            return typeof val === 'function' ? val(...args) : val;
+        }
+
+        function escapeHTML(str) {
+            if (typeof str !== 'string') return '';
+            return str.replace(/[&<>"']/g, function(m) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;'
+                }[m];
+            });
+        }
+
+        function selectLanguage(lang) {
+            currentLang = lang;
+            const gate = document.getElementById('langGateOverlay');
+            if (gate) {
+                gate.style.display = 'none';
+            }
+            applyLanguageUI();
+            renderAll();
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'zh' ? 'en' : 'zh';
+            applyLanguageUI();
+            renderAll();
+            showToast(currentLang === 'zh' ? '🌐 已切換為繁體中文' : '🌐 Switched to English', 'info');
+        }
+
+        function applyLanguageUI() {
+            const setText = (id, text) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = text;
+            };
+            const setPlaceholder = (id, text) => {
+                const el = document.getElementById(id);
+                if (el) el.placeholder = text;
+            };
+            const setHTML = (id, html) => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = html;
+            };
+
+            document.documentElement.lang = currentLang === 'zh' ? 'zh-TW' : 'en';
+            document.title = t('pageTitle');
+            setText('headerTitleText', t('headerTitle'));
+            setText('headerSubtitleText', t('headerSubtitle'));
+            setText('navBtnBoard', t('navBoard'));
+            setText('navBtnHistory', t('navHistory'));
+            setText('navBtnRules', t('navRules'));
+            setText('syncStatusText', isCloudSynced ? t('syncLive') : t('syncLocal'));
+            setText('shareQrBtn', t('shareQrBtn'));
+            setText('mobileShareQrBtn', t('mobileShareQrBtn'));
+            setText('langSwitchBtn', t('langSwitchBtn'));
+            setText('mobileLangSwitchBtn', t('mobileLangSwitchBtn'));
+            setText('projectorBtn', t('projectorBtn'));
+            setText('statLabelCourts', t('statCourts'));
+            setText('statLabelQueue', t('statQueue'));
+            setText('courtsTitleText', t('courtsTitle'));
+            setText('resetDemoBtn', t('resetDemoBtn'));
+            setText('queuePanelTitleText', t('queuePanelTitle'));
+            setText('regFormTitleText', t('regFormTitle'));
+            setText('regFormSubText', t('regFormSub'));
+            setText('radioCourt1Text', t('radioCourt1'));
+            setText('radioCourt2Text', t('radioCourt2'));
+            setPlaceholder('p1Input', t('p1Placeholder'));
+            setPlaceholder('p2Input', t('p2Placeholder'));
+            setText('optBeginner', t('optBeginner'));
+            setText('optRegular', t('optRegular'));
+            setText('shuttleReminderText', t('shuttleReminder'));
+            setText('submitQueueBtn', t('submitQueueBtn'));
+            setText('dualQueueTitleText', t('dualQueueTitle'));
+            setText('dualQueueHintText', t('dualQueueHint'));
+            setText('colCourt1Title', t('colCourt1'));
+            setText('colCourt2Title', t('colCourt2'));
+            setText('historyTitleText', t('historyTitle'));
+            setText('clearHistoryBtn', t('clearHistoryBtn'));
+            setText('thMatchNo', t('thMatchNo'));
+            setText('thCourt', t('thCourt'));
+            setText('thLevel', t('thLevel'));
+            setText('thPlayers', t('thPlayers'));
+            setText('thDuration', t('thDuration'));
+            setText('thEndTime', t('thEndTime'));
+            setText('rulesTitleText', t('rulesTitle'));
+            setHTML('rulesContentArea', t('rulesHTML'));
+        }
+
+        /* =========================================
+           1. 多人雲端即時同步與狀態管理 (Firestore Sync)
+           ========================================= */
+        let db = null;
+        let auth = null;
+        let boardDocRef = null;
+        let isCloudSynced = false;
+        let currentUser = null;
+
+        // 預設範例資料（雙場地各自獨立排隊序列，包含跨場重複報隊情境示範）
+        const defaultState = {
+            courts: [
+                {
+                    id: 1,
+                    name: '靠牆場',
+                    status: 'playing',
+                    level: '一般對抗局',
+                    teamA: ['林哲宇', '陳品妤'],
+                    teamB: ['張家豪', '吳亭萱'],
+                    startTime: Date.now() - (9 * 60 * 1000 + 25 * 1000)
+                },
+                {
+                    id: 2,
+                    name: '非靠牆場',
+                    status: 'free',
+                    level: null,
+                    teamA: [],
+                    teamB: [],
+                    startTime: null
+                }
+            ],
+            queues: {
+                1: [
+                    {
+                        id: 'q-101',
+                        level: '一般對抗局',
+                        players: ['許皓翔', '蔡依琳'],
+                        createdAt: Date.now() - 600000
+                    },
+                    {
+                        id: 'q-102',
+                        level: '新手友善局',
+                        players: ['楊子賢', '蘇郁婷'],
+                        createdAt: Date.now() - 300000
+                    }
+                ],
+                2: [
+                    {
+                        id: 'q-201',
+                        level: '一般對抗局',
+                        players: ['林哲宇', '陳品妤'],
+                        createdAt: Date.now() - 500000
+                    },
+                    {
+                        id: 'q-202',
+                        level: '一般對抗局',
+                        players: ['洪偉哲', '宋佳恩'],
+                        createdAt: Date.now() - 250000
+                    },
+                    {
+                        id: 'q-203',
+                        level: '新手友善局',
+                        players: ['周柏宇', '鄭雅筑'],
+                        createdAt: Date.now() - 100000
+                    }
+                ]
+            },
+            history: [
+                {
+                    matchNo: '#02',
+                    courtName: '非靠牆場',
+                    level: '一般對抗局',
+                    players: '🏆 曾冠霖、柯佳伶 (勝) vs 廖俊傑、潘怡君',
+                    duration: '14分 20秒',
+                    endTime: '14:18'
+                },
+                {
+                    matchNo: '#01',
+                    courtName: '靠牆場',
+                    level: '新手友善局',
+                    players: '🏆 林哲宇、陳品妤 (勝) vs 邱柏均、游心怡',
+                    duration: '12分 05秒',
+                    endTime: '14:05'
+                }
+            ]
+        };
+
+        let appState = JSON.parse(JSON.stringify(defaultState));
+
+        async function initCloudSync() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    updateSyncBadge(false);
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) {
+                    updateSyncBadge(false);
+                    return;
+                }
+
+                // 依據嚴格路徑規範存放全場共用即時看板狀態
+                boardDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'badminton_board', 'live_state');
+
+                onSnapshot(boardDocRef, (snapshot) => {
+                    if (snapshot.exists()) {
+                        const data = snapshot.data();
+                        if (data && data.courts && data.queues) {
+                            appState = {
+                                courts: data.courts,
+                                queues: {
+                                    1: data.queues['1'] || [],
+                                    2: data.queues['2'] || []
+                                },
+                                history: data.history || []
+                            };
+                            renderAll();
+                        }
+                    } else {
+                        saveState();
+                    }
+                    updateSyncBadge(true);
+                }, (error) => {
+                    console.error('即時連線監聽失敗:', error);
+                    updateSyncBadge(false);
+                });
+            } catch (err) {
+                console.error('初始化雲端連線失敗:', err);
+                updateSyncBadge(false);
+            }
+        }
+
+        function updateSyncBadge(synced) {
+            isCloudSynced = synced;
+            const dot = document.getElementById('syncStatusDot');
+            const text = document.getElementById('syncStatusText');
+            if (dot && text) {
+                dot.style.backgroundColor = synced ? '#36B37E' : '#FFAB00';
+                text.textContent = synced ? t('syncLive') : t('syncLocal');
+            }
+        }
+
+        async function saveState() {
+            if (!db || !boardDocRef || !currentUser) return;
+            try {
+                await setDoc(boardDocRef, {
+                    courts: appState.courts,
+                    queues: {
+                        '1': appState.queues[1] || [],
+                        '2': appState.queues[2] || []
+                    },
+                    history: appState.history,
+                    updatedAt: Date.now()
+                });
+            } catch (e) {
+                console.error('同步儲存失敗:', e);
+                showToast(currentLang === 'zh' ? '⚠️ 網路同步異常，請檢查連線' : '⚠️ Sync error, check connection', 'warning');
+            }
+        }
+
+        /* =========================================
+           工具函式：跨場地出戰狀態檢查與自動跳過抽籤
+           ========================================= */
+        function getTeamKey(players) {
+            return players.map(p => p.trim().toLowerCase()).sort().join('|');
+        }
+
+        function getBusyCourtForTeam(players, excludeCourtId = null) {
+            const targetKey = getTeamKey(players);
+            for (const court of appState.courts) {
+                if (court.id === excludeCourtId) continue;
+                if (court.status === 'playing' || court.status === 'waiting_challenger') {
+                    if (court.teamA && court.teamA.length === 2 && getTeamKey(court.teamA) === targetKey) {
+                        return court;
+                    }
+                    if (court.teamB && court.teamB.length === 2 && getTeamKey(court.teamB) === targetKey) {
+                        return court;
+                    }
+                }
+            }
+            return null;
+        }
+
+        function popNextEligibleTeam(courtId) {
+            const qList = appState.queues[courtId] || [];
+            const skippedTeams = [];
+            while (qList.length > 0) {
+                const candidate = qList.shift();
+                const busyCourt = getBusyCourtForTeam(candidate.players, courtId);
+                if (busyCourt) {
+                    skippedTeams.push({
+                        team: candidate,
+                        busyCourtName: t('courtNames')[busyCourt.id] || busyCourt.name
+                    });
+                } else {
+                    return { team: candidate, skippedTeams };
+                }
+            }
+            return { team: null, skippedTeams };
+        }
+
+        function peekNextEligibleTeam(courtId) {
+            const qList = appState.queues[courtId] || [];
+            const skippedNames = [];
+            for (const candidate of qList) {
+                const busyCourt = getBusyCourtForTeam(candidate.players, courtId);
+                if (busyCourt) {
+                    skippedNames.push(candidate.players.join(' & '));
+                } else {
+                    return { team: candidate, skippedNames };
+                }
+            }
+            return { team: null, skippedNames };
+        }
+
+        /* =========================================
+           2. 頁面渲染引擎 (Render Engine)
+           ========================================= */
+        function renderAll() {
+            renderStats();
+            renderCourts();
+            renderQueues();
+            renderHistory();
+        }
+
+        function renderStats() {
+            const activeCount = appState.courts.filter(c => c.status === 'playing').length;
+            const totalCourts = appState.courts.length;
+            const q1Count = (appState.queues[1] || []).length;
+            const q2Count = (appState.queues[2] || []).length;
+
+            const setSafeText = (id, text) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = text;
+            };
+
+            setSafeText('statActiveCourts', `${activeCount} / ${totalCourts}`);
+            setSafeText('statQueueCount', `${q1Count + q2Count} ${t('teamUnit')}`);
+            setSafeText('countCourt1Badge', `${q1Count} ${t('teamUnit')}`);
+            setSafeText('countCourt2Badge', `${q2Count} ${t('teamUnit')}`);
+        }
+
+        function renderCourts() {
+            const container = document.getElementById('courtsContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            appState.courts.forEach(court => {
+                const isPlaying = court.status === 'playing';
+                const isWaitingChallenger = court.status === 'waiting_challenger';
+                const courtDisplayName = t('courtNames')[court.id] || court.name;
+                const levelDisplay = court.level ? (t('levels')[court.level] || court.level) : '';
+
+                const card = document.createElement('div');
+                card.className = `court-card ${isPlaying ? 'in-use' : ''}`;
+
+                let statusBadgeHTML = '';
+                let visualContentHTML = '';
+                let footerHTML = '';
+
+                if (isPlaying) {
+                    statusBadgeHTML = `<span class="status-badge status-playing">${t('badgePlaying')}</span>`;
+                    visualContentHTML = `
+                        <div class="team-row">
+                            <div class="player-chip">${escapeHTML(court.teamA[0])}</div>
+                            <div class="player-chip">${escapeHTML(court.teamA[1])}</div>
+                        </div>
+                        <div class="court-net"><span>VS</span></div>
+                        <div class="team-row">
+                            <div class="player-chip">${escapeHTML(court.teamB[0])}</div>
+                            <div class="player-chip">${escapeHTML(court.teamB[1])}</div>
+                        </div>
+                    `;
+                    footerHTML = `
+                        <div class="match-timer" data-start="${court.startTime}" id="timer-${court.id}">00:00</div>
+                        <button class="btn btn-danger btn-sm" onclick="finishMatch(${court.id})">
+                            ${t('finishMatchBtn')}
+                        </button>
+                    `;
+                } else if (isWaitingChallenger) {
+                    const peek = peekNextEligibleTeam(court.id);
+                    statusBadgeHTML = `<span class="status-badge status-waiting">${t('badgeWaitingChallenger')}</span>`;
+                    visualContentHTML = `
+                        <div class="team-row">
+                            <div class="player-chip">${escapeHTML(court.teamA[0])}</div>
+                            <div class="player-chip">${escapeHTML(court.teamA[1])}</div>
+                        </div>
+                        <div class="court-net"><span>VS</span></div>
+                        <div class="empty-court-msg" style="padding: 0.35rem 0;">
+                            <div style="font-size: 0.92rem;">${t('waitingChallengerBox')}</div>
+                        </div>
+                    `;
+                    footerHTML = `
+                        <button class="btn btn-outline btn-sm" onclick="clearSingleTeamCourt(${court.id})">
+                            ${t('clearCourtBtn')}
+                        </button>
+                        ${peek.team
+                            ? `<button class="btn btn-primary btn-sm" onclick="assignNextToCourt(${court.id})">${t('assignNextSubBtn')}</button>`
+                            : `<span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 700;">${t('pleaseRegisterSub', courtDisplayName)}</span>`
+                        }
+                    `;
+                } else {
+                    const qList = appState.queues[court.id] || [];
+                    const eligibleTeams = qList.filter(q => !getBusyCourtForTeam(q.players, court.id));
+                    statusBadgeHTML = `<span class="status-badge status-free">${t('badgeFree')}</span>`;
+
+                    let emptyHintText = t('emptyNoQueue', courtDisplayName);
+                    if (eligibleTeams.length >= 2) {
+                        emptyHintText = t('emptyTwoReady', eligibleTeams[0].players.join(' & '), eligibleTeams[1].players.join(' & '));
+                    } else if (eligibleTeams.length === 1) {
+                        emptyHintText = t('emptyOneReady', eligibleTeams[0].players.join(' & '));
+                    } else if (qList.length > 0) {
+                        emptyHintText = t('emptyAllBusy');
+                    }
+
+                    visualContentHTML = `
+                        <div class="empty-court-msg">
+                            <span style="font-size: 2rem;">🏸</span>
+                            <div>${t('emptyCourtTitle')}</div>
+                            <div style="font-size: 0.82rem; font-weight: 500; opacity: 0.9;">
+                                ${emptyHintText}
+                            </div>
+                        </div>
+                    `;
+                    footerHTML = `
+                        <span style="font-size: 0.88rem; color: var(--text-secondary); font-weight: 700;">${t('statusIdle')}</span>
+                        ${eligibleTeams.length > 0
+                            ? `<button class="btn btn-primary btn-sm" onclick="assignNextToCourt(${court.id})">${t('assignQueueBtn')}</button>`
+                            : `<button class="btn btn-outline btn-sm" disabled style="opacity:0.5; cursor:not-allowed;">${t('waitRegBtn')}</button>`
+                        }
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="court-header">
+                        <div class="court-title">
+                            ${escapeHTML(courtDisplayName)}
+                            ${levelDisplay ? `<span class="court-tag">${escapeHTML(levelDisplay)}</span>` : ''}
+                        </div>
+                        ${statusBadgeHTML}
+                    </div>
+                    <div class="badminton-court-visual">
+                        ${visualContentHTML}
+                    </div>
+                    <div class="court-footer">
+                        ${footerHTML}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            updateTimers();
+        }
+
+        function renderQueues() {
+            [1, 2].forEach(courtId => {
+                const container = document.getElementById(`queueListCourt${courtId}`);
+                if (!container) return;
+                const qList = appState.queues[courtId] || [];
+                container.innerHTML = '';
+
+                if (qList.length === 0) {
+                    container.innerHTML = `
+                        <div style="text-align: center; padding: 1.5rem 0.5rem; color: var(--text-secondary); font-size: 0.85rem;">
+                            <div style="font-size: 1.5rem; margin-bottom: 0.25rem;">📭</div>
+                            ${t('queueEmpty')}
+                        </div>
+                    `;
+                    return;
+                }
+
+                const peek = peekNextEligibleTeam(courtId);
+                const nextEligibleId = peek.team ? peek.team.id : null;
+
+                qList.forEach((item, index) => {
+                    const busyCourt = getBusyCourtForTeam(item.players, courtId);
+                    const isBusy = Boolean(busyCourt);
+                    const isNextUp = !isBusy && item.id === nextEligibleId;
+                    const busyCourtDisplay = busyCourt ? (t('courtNames')[busyCourt.id] || busyCourt.name) : '';
+                    const levelDisplay = t('levels')[item.level] || item.level;
+
+                    const el = document.createElement('div');
+                    el.className = `queue-item ${isNextUp ? 'next-up' : ''} ${isBusy ? 'busy-other-court' : ''}`;
+
+                    el.innerHTML = `
+                        <div class="queue-rank">${index + 1}</div>
+                        <div class="queue-info">
+                            <div class="queue-players">${item.players.map(escapeHTML).join(' & ')}</div>
+                            <div class="queue-meta">
+                                <span class="badge-level">${escapeHTML(levelDisplay)}</span>
+                                ${isBusy ? `<span class="badge-busy">${t('busyTag', busyCourtDisplay)}</span>` : ''}
+                                ${isNextUp ? `<span style="color: var(--primary-green); font-weight: 800;">${t('nextTag')}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="queue-actions">
+                            ${!isBusy ? `
+                                <button class="btn btn-outline btn-sm" style="padding: 0.25rem 0.5rem; font-size: 0.78rem;" onclick="directPutOnCourt(${courtId}, '${item.id}')">
+                                    ${t('putOnCourtBtn')}
+                                </button>
+                            ` : ''}
+                            <button class="btn-icon" onclick="removeQueueItem(${courtId}, '${item.id}')" title="Remove">
+                                ✕
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(el);
+                });
+            });
+        }
+
+        function renderHistory() {
+            const tbody = document.getElementById('historyTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            if (appState.history.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:2rem; color:var(--text-secondary);">${t('noHistory')}</td></tr>`;
+                return;
+            }
+
+            appState.history.forEach(record => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-weight: 700; color: var(--text-secondary);">${escapeHTML(record.matchNo)}</td>
+                    <td style="font-weight: 700;">${escapeHTML(record.courtName)}</td>
+                    <td><span class="badge-level">${escapeHTML(t('levels')[record.level] || record.level)}</span></td>
+                    <td style="font-weight: 700;">${escapeHTML(record.players)}</td>
+                    <td style="font-variant-numeric: tabular-nums;">${escapeHTML(record.duration)}</td>
+                    <td style="color: var(--text-secondary);">${escapeHTML(record.endTime)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        /* =========================================
+           3. 核心互動功能 (Core Actions)
+           ========================================= */
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            const targetNav = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+            if (targetNav) targetNav.classList.add('active');
+        }
+
+        function toggleProjectorMode() {
+            document.body.classList.toggle('projector-mode');
+            const isProj = document.body.classList.contains('projector-mode');
+            showToast(
+                isProj
+                    ? (currentLang === 'zh' ? '🖥️ 已開啟投影機大螢幕字體模式' : '🖥️ Projector large-text mode enabled')
+                    : (currentLang === 'zh' ? '已恢復標準檢視模式' : 'Standard view restored'),
+                'info'
+            );
+        }
+
+        function resetDemoData() {
+            openModal(
+                t('resetModalTitle'),
+                `<p>${t('resetModalBody')}</p>`,
+                `<button class="btn btn-outline" onclick="closeModal()">${t('modalCancel')}</button>
+                 <button class="btn btn-danger" onclick="confirmResetDemo()">${t('modalConfirmReset')}</button>`
+            );
+        }
+
+        function confirmResetDemo() {
+            appState = JSON.parse(JSON.stringify(defaultState));
+            appState.courts[0].startTime = Date.now() - (9 * 60 * 1000 + 25 * 1000);
+            saveState();
+            renderAll();
+            closeModal();
+            showToast(currentLang === 'zh' ? '🔄 已重置為課堂範例資料！' : '🔄 Demo data has been reset!', 'success');
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const courtRadio = document.querySelector('input[name="targetCourt"]:checked');
+            const courtId = courtRadio ? parseInt(courtRadio.value, 10) : 1;
+            const courtDisplayName = t('courtNames')[courtId];
+
+            const p1 = document.getElementById('p1Input').value.trim();
+            const p2 = document.getElementById('p2Input').value.trim();
+            const level = document.getElementById('levelSelect').value;
+
+            if (!p1 || !p2) {
+                showToast(currentLang === 'zh' ? '⚠️ 雙打報隊請填寫兩位隊員姓名' : '⚠️ Please enter both players\' names', 'warning');
+                return;
+            }
+
+            const players = [p1, p2];
+            const targetKey = getTeamKey(players);
+            const qList = appState.queues[courtId] || [];
+
+            if (qList.some(q => getTeamKey(q.players) === targetKey)) {
+                showToast(
+                    currentLang === 'zh'
+                        ? `⚠️ ${p1} & ${p2} 已經在「${courtDisplayName}」排隊序列中！`
+                        : `⚠️ ${p1} & ${p2} are already in "${courtDisplayName}" queue!`,
+                    'warning'
+                );
+                return;
+            }
+
+            qList.push({
+                id: 'q-' + Date.now() + '-' + Math.floor(Math.random() * 100),
+                level,
+                players,
+                createdAt: Date.now()
+            });
+
+            document.getElementById('p1Input').value = '';
+            document.getElementById('p2Input').value = '';
+
+            saveState();
+            renderAll();
+            showToast(
+                currentLang === 'zh'
+                    ? `✅ 已加入「${courtDisplayName}」排隊（順位 #${qList.length}）`
+                    : `✅ Joined "${courtDisplayName}" queue (#${qList.length})`,
+                'success'
+            );
+        }
+
+        function assignNextToCourt(courtId) {
+            const court = appState.courts.find(c => c.id === courtId);
+            if (!court) return;
+            const courtDisplayName = t('courtNames')[courtId];
+
+            if (court.status === 'waiting_challenger') {
+                const res = popNextEligibleTeam(courtId);
+                if (!res.team) {
+                    showToast(
+                        currentLang === 'zh'
+                            ? `⚠️ 「${courtDisplayName}」目前沒有可出戰的補位隊伍`
+                            : `⚠️ No eligible challengers in "${courtDisplayName}" queue`,
+                        'warning'
+                    );
+                    renderAll();
+                    return;
+                }
+                court.teamB = res.team.players;
+                court.status = 'playing';
+                court.startTime = Date.now();
+                saveState();
+                renderAll();
+
+                let msg = currentLang === 'zh'
+                    ? `🏸 「${res.team.players.join(' & ')}」補位進入${courtDisplayName}開打！`
+                    : `🏸 "${res.team.players.join(' & ')}" entered ${courtDisplayName} to play!`;
+                if (res.skippedTeams.length > 0) {
+                    const skippedNames = res.skippedTeams.map(s => s.team.players.join('&')).join('、');
+                    msg += currentLang === 'zh'
+                        ? `（已自動跳過正在他場出戰的 ${skippedNames}）`
+                        : ` (Auto-skipped ${skippedNames})`;
+                }
+                showToast(msg, 'success');
+                return;
+            }
+
+            if (court.status === 'free') {
+                const firstRes = popNextEligibleTeam(courtId);
+                if (!firstRes.team) {
+                    showToast(
+                        currentLang === 'zh'
+                            ? `⚠️ 「${courtDisplayName}」目前沒有可出戰的排隊隊伍`
+                            : `⚠️ No eligible teams in "${courtDisplayName}" queue`,
+                        'warning'
+                    );
+                    renderAll();
+                    return;
+                }
+
+                const secondRes = popNextEligibleTeam(courtId);
+                const allSkipped = [...firstRes.skippedTeams, ...secondRes.skippedTeams];
+
+                if (secondRes.team) {
+                    court.teamA = firstRes.team.players;
+                    court.teamB = secondRes.team.players;
+                    court.level = firstRes.team.level;
+                    court.status = 'playing';
+                    court.startTime = Date.now();
+                    saveState();
+                    renderAll();
+
+                    let msg = currentLang === 'zh'
+                        ? `🏸 ${courtDisplayName}開打：${court.teamA.join('&')} vs ${court.teamB.join('&')}`
+                        : `🏸 Match started on ${courtDisplayName}: ${court.teamA.join('&')} vs ${court.teamB.join('&')}`;
+                    if (allSkipped.length > 0) {
+                        const skippedNames = allSkipped.map(s => s.team.players.join('&')).join('、');
+                        msg += currentLang === 'zh'
+                            ? `（已跳過正在他場的 ${skippedNames}）`
+                            : ` (Auto-skipped ${skippedNames})`;
+                    }
+                    showToast(msg, 'success');
+                } else {
+                    court.teamA = firstRes.team.players;
+                    court.teamB = [];
+                    court.level = firstRes.team.level;
+                    court.status = 'waiting_challenger';
+                    court.startTime = null;
+                    saveState();
+                    renderAll();
+                    showToast(
+                        currentLang === 'zh'
+                            ? `⏳ 「${court.teamA.join(' & ')}」已進場，等待${courtDisplayName}下一組報名補位`
+                            : `⏳ "${court.teamA.join(' & ')}" on court, waiting for 1 more team on ${courtDisplayName}`,
+                        'info'
+                    );
+                }
+            }
+        }
+
+        function directPutOnCourt(courtId, queueId) {
+            const court = appState.courts.find(c => c.id === courtId);
+            const qList = appState.queues[courtId] || [];
+            const idx = qList.findIndex(q => q.id === queueId);
+            if (!court || idx === -1) return;
+
+            const item = qList[idx];
+            const busyCourt = getBusyCourtForTeam(item.players, courtId);
+            if (busyCourt) {
+                const busyName = t('courtNames')[busyCourt.id] || busyCourt.name;
+                showToast(
+                    currentLang === 'zh'
+                        ? `⚠️ 該隊伍正在「${busyName}」出戰中，無法同時上場！`
+                        : `⚠️ This team is currently playing on "${busyName}"!`,
+                    'warning'
+                );
+                return;
+            }
+
+            if (court.status === 'playing') {
+                showToast(
+                    currentLang === 'zh'
+                        ? '⚠️ 此場地正在對戰中，請先結算本局勝負！'
+                        : '⚠️ Court is currently in use. Finish the current match first!',
+                    'warning'
+                );
+                return;
+            }
+
+            qList.splice(idx, 1);
+
+            if (court.status === 'free') {
+                court.teamA = item.players;
+                court.teamB = [];
+                court.level = item.level;
+                court.status = 'waiting_challenger';
+                court.startTime = null;
+                showToast(
+                    currentLang === 'zh'
+                        ? `⏳ 「${item.players.join(' & ')}」已進場，請再選一組挑戰者上場`
+                        : `⏳ "${item.players.join(' & ')}" on court, select 1 challenger team`,
+                    'info'
+                );
+            } else if (court.status === 'waiting_challenger') {
+                court.teamB = item.players;
+                court.status = 'playing';
+                court.startTime = Date.now();
+                showToast(
+                    currentLang === 'zh'
+                        ? `🏸 ${t('courtNames')[courtId]}雙打開打！`
+                        : `🏸 Doubles match started on ${t('courtNames')[courtId]}!`,
+                    'success'
+                );
+            }
+
+            saveState();
+            renderAll();
+        }
+
+        function clearSingleTeamCourt(courtId) {
+            const court = appState.courts.find(c => c.id === courtId);
+            if (!court) return;
+            court.status = 'free';
+            court.level = null;
+            court.teamA = [];
+            court.teamB = [];
+            court.startTime = null;
+            saveState();
+            renderAll();
+            showToast(
+                currentLang === 'zh'
+                    ? `已清空${t('courtNames')[courtId]}`
+                    : `Cleared ${t('courtNames')[courtId]}`,
+                'info'
+            );
+        }
+
+        function finishMatch(courtId) {
+            const court = appState.courts.find(c => c.id === courtId);
+            if (!court || court.status !== 'playing') return;
+
+            const courtDisplayName = t('courtNames')[courtId];
+            const teamAName = court.teamA.join(' & ');
+            const teamBName = court.teamB.join(' & ');
+            const peek = peekNextEligibleTeam(courtId);
+
+            let skipNotice = '';
+            if (peek.skippedNames.length > 0) {
+                skipNotice = t('finishSkipHtml', peek.skippedNames.join(', '));
+            }
+
+            const nextInfo = peek.team
+                ? t('finishNextReady', peek.team.players.join(' & '), skipNotice)
+                : t('finishNextEmpty', courtDisplayName);
+
+            openModal(
+                t('finishModalTitle', courtDisplayName),
+                `
+                    <p style="margin-bottom: 0.75rem;">${t('finishModalPrompt')}</p>
+                    <div class="winner-select-grid">
+                        <button type="button" class="winner-choice-btn" onclick="executeFinishMatch(${court.id}, 'A')">
+                            <span>${t('teamWinBtn', escapeHTML(teamAName))}</span>
+                            <span style="font-size:0.85rem; color:var(--primary-green);">${t('stayCourtTag')}</span>
+                        </button>
+                        <button type="button" class="winner-choice-btn" onclick="executeFinishMatch(${court.id}, 'B')">
+                            <span>${t('teamWinBtn', escapeHTML(teamBName))}</span>
+                            <span style="font-size:0.85rem; color:var(--primary-green);">${t('stayCourtTag')}</span>
+                        </button>
+                    </div>
+                    <div style="margin-top: 1rem; padding: 0.75rem; background: #F4F5F7; border-radius: 8px; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
+                        ${nextInfo}
+                    </div>
+                `,
+                `<button class="btn btn-outline" onclick="closeModal()">${t('modalContinue')}</button>`
+            );
+        }
+
+        function executeFinishMatch(courtId, winnerSide) {
+            const court = appState.courts.find(c => c.id === courtId);
+            if (!court) return;
+
+            const courtDisplayName = t('courtNames')[courtId];
+            const elapsedMs = Date.now() - court.startTime;
+            const mins = Math.floor(elapsedMs / 60000);
+            const secs = Math.floor((elapsedMs % 60000) / 1000);
+            const durationStr = currentLang === 'zh' ? `${mins}分 ${secs}秒` : `${mins}m ${secs}s`;
+
+            const now = new Date();
+            const endTimeStr = now.toTimeString().slice(0, 5);
+            const matchNumber = `#${String(appState.history.length + 1).padStart(2, '0')}`;
+
+            const winners = winnerSide === 'A' ? court.teamA : court.teamB;
+            const losers = winnerSide === 'A' ? court.teamB : court.teamA;
+
+            appState.history.unshift({
+                matchNo: matchNumber,
+                courtName: courtDisplayName,
+                level: court.level || '一般對抗局',
+                players: `🏆 ${winners.join('、')} (勝) vs ${losers.join('、')}`,
+                duration: durationStr,
+                endTime: endTimeStr
+            });
+
+            const res = popNextEligibleTeam(courtId);
+            if (res.team) {
+                court.teamA = winners;
+                court.teamB = res.team.players;
+                court.level = res.team.level;
+                court.status = 'playing';
+                court.startTime = Date.now();
+                showToast(
+                    currentLang === 'zh'
+                        ? `🏆 「${winners.join('&')}」衛冕留場！新挑戰者「${res.team.players.join('&')}」上場開打！`
+                        : `🏆 "${winners.join('&')}" stay on court! Challengers "${res.team.players.join('&')}" up next!`,
+                    'success'
+                );
+            } else {
+                court.teamA = winners;
+                court.teamB = [];
+                court.status = 'waiting_challenger';
+                court.startTime = null;
+                showToast(
+                    currentLang === 'zh'
+                        ? `🏆 「${winners.join('&')}」獲勝留場，等待${courtDisplayName}下一組挑戰者`
+                        : `🏆 "${winners.join('&')}" stay on court, awaiting challengers on ${courtDisplayName}`,
+                    'info'
+                );
+            }
+
+            closeModal();
+            saveState();
+            renderAll();
+        }
+
+        function removeQueueItem(courtId, queueId) {
+            const qList = appState.queues[courtId] || [];
+            appState.queues[courtId] = qList.filter(item => item.id !== queueId);
+            saveState();
+            renderAll();
+            showToast(currentLang === 'zh' ? '已從該場排隊序列中移除' : 'Removed from court queue', 'info');
+        }
+
+        function clearHistory() {
+            appState.history = [];
+            saveState();
+            renderAll();
+            showToast(currentLang === 'zh' ? '已清空完賽紀錄' : 'Match history cleared', 'info');
+        }
+
+        /* =========================================
+           4. 即時時鐘與場地計時器 (Timers)
+           ========================================= */
+        function updateTimers() {
+            const now = new Date();
+            const clockEl = document.getElementById('clockDisplay');
+            if (clockEl) {
+                clockEl.textContent = now.toTimeString().slice(0, 8);
+            }
+
+            appState.courts.forEach(court => {
+                if (court.status === 'playing' && court.startTime) {
+                    const timerEl = document.getElementById(`timer-${court.id}`);
+                    if (!timerEl) return;
+
+                    const diffSec = Math.max(0, Math.floor((Date.now() - court.startTime) / 1000));
+                    const m = String(Math.floor(diffSec / 60)).padStart(2, '0');
+                    const s = String(diffSec % 60).padStart(2, '0');
+
+                    if (diffSec >= 15 * 60) {
+                        timerEl.classList.add('overtime');
+                        timerEl.textContent = `⏱️ ${m}:${s} ${t('overtimeSuffix')}`;
+                    } else {
+                        timerEl.classList.remove('overtime');
+                        timerEl.textContent = `⏱️ ${m}:${s}`;
+                    }
+                }
+            });
+        }
+
+        /* =========================================
+           5. Modal 對話框與 Toast 通知系統
+           ========================================= */
+        function ensureModalElements() {
+            let modalEl = document.getElementById('customModal');
+            if (!modalEl) {
+                modalEl = document.createElement('div');
+                modalEl.id = 'customModal';
+                modalEl.style.cssText = 'position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 1rem;';
+                modalEl.onclick = (e) => { if (e.target === modalEl) closeModal(); };
+                modalEl.innerHTML = `
+                    <div style="background: #ffffff; border-radius: 16px; width: 100%; max-width: 460px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15); overflow: hidden;">
+                        <div style="padding: 1.1rem 1.25rem; border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; background: #F8FAFC;">
+                            <h3 id="modalTitle" style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #0F172A;"></h3>
+                            <button type="button" onclick="closeModal()" style="background: none; border: none; font-size: 1.25rem; color: #64748B; cursor: pointer; padding: 0.2rem 0.4rem;">✕</button>
+                        </div>
+                        <div id="modalBody" style="padding: 1.25rem; color: #334155; font-size: 0.95rem; max-height: 75vh; overflow-y: auto;"></div>
+                        <div id="modalFooter" style="padding: 0.9rem 1.25rem; border-top: 1px solid #E2E8F0; display: flex; justify-content: flex-end; gap: 0.5rem; background: #F8FAFC;"></div>
+                    </div>
+                `;
+                document.body.appendChild(modalEl);
+            }
+            return modalEl;
+        }
+
+        function openModal(title, bodyHTML, footerHTML) {
+            const modalEl = ensureModalElements();
+            const titleEl = document.getElementById('modalTitle');
+            const bodyEl = document.getElementById('modalBody');
+            const footerEl = document.getElementById('modalFooter');
+
+            if (titleEl) titleEl.textContent = title;
+            if (bodyEl) bodyEl.innerHTML = bodyHTML;
+            if (footerEl) footerEl.innerHTML = footerHTML;
+            if (modalEl) {
+                modalEl.style.display = 'flex';
+                modalEl.classList.add('open');
+            }
+        }
+
+        function closeModal() {
+            const modalEl = document.getElementById('customModal');
+            if (modalEl) {
+                modalEl.style.display = 'none';
+                modalEl.classList.remove('open');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+
+            if (type === 'success') toast.style.borderLeftColor = 'var(--primary-green)';
+            if (type === 'warning') toast.style.borderLeftColor = 'var(--warning-amber)';
+            if (type === 'info') toast.style.borderLeftColor = 'var(--accent-blue)';
+
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        /* =========================================
+           6. QR Code 分享與加入手機桌面功能
+           ========================================= */
+        function openShareModal() {
+            const currentUrl = window.location.href;
+            openModal(
+                t('shareModalTitle'),
+                t('shareModalBody', currentUrl),
+                `<button class="btn btn-primary" onclick="closeModal()">${t('modalClose')}</button>`
+            );
+        }
+
+        function copyShareUrl() {
+            const input = document.getElementById('shareUrlInput');
+            if (!input) return;
+            input.select();
+            input.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast(currentLang === 'zh' ? '✅ 已複製網址，可直接貼到 LINE 群組！' : '✅ Link copied to clipboard!', 'success');
+            } catch (e) {
+                showToast(currentLang === 'zh' ? '請手動選取網址複製' : 'Please copy the link manually', 'warning');
+            }
+        }
+
+        // 暴露函式供 HTML inline 事件呼叫
+        Object.assign(window, {
+            selectLanguage,
+            toggleLanguage,
+            switchTab,
+            toggleProjectorMode,
+            resetDemoData,
+            confirmResetDemo,
+            handleRegister,
+            assignNextToCourt,
+            directPutOnCourt,
+            clearSingleTeamCourt,
+            finishMatch,
+            executeFinishMatch,
+            removeQueueItem,
+            clearHistory,
+            openShareModal,
+            copyShareUrl,
+            closeModal
+        });
+
+        // 初始化啟動
+        window.addEventListener('DOMContentLoaded', () => {
+            applyLanguageUI();
+            renderAll();
+            initCloudSync();
+            setInterval(updateTimers, 1000);
+        });
+    </script>
+</body>
+</html>

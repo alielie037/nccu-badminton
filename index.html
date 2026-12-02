@@ -967,18 +967,6 @@
             to { opacity: 1; transform: translateX(0); }
         }
 
-        /* 投影機大螢幕模式優化 */
-        body.projector-mode {
-            font-size: 112%;
-        }
-        body.projector-mode .badminton-court-visual {
-            min-height: 240px;
-        }
-        body.projector-mode .player-chip {
-            font-size: 1.15rem;
-            padding: 0.55rem 0.9rem;
-        }
-
         /* 手機版快捷分享按鈕列 */
         .mobile-quick-bar {
             display: none;
@@ -1023,7 +1011,6 @@
                 <div class="brand-logo">🏸</div>
                 <div class="brand-text">
                     <h1 id="headerTitleText">政大羽球野場排隊系統</h1>
-                    <p id="headerSubtitleText">體育館野場即時雙打報隊與場次輪替看板</p>
                 </div>
             </div>
 
@@ -1038,14 +1025,14 @@
                 <span class="live-dot" id="syncStatusDot"></span>
                 <span id="syncStatusText" style="font-size: 0.8rem; font-weight: 700;">即時連線中</span>
                 <span id="clockDisplay">14:30:00</span>
+                <button class="btn btn-sm btn-outline" id="cloudSetupBtn" onclick="openCloudSetupModal()" title="設定雲端多人同步">
+                    ☁️ 連線設定
+                </button>
                 <button class="btn btn-sm btn-outline" id="shareQrBtn" onclick="openShareModal()" title="顯示 QR Code 與加入桌面教學">
                     📱 分享 / 加入桌面
                 </button>
                 <button class="btn btn-sm btn-outline" id="langSwitchBtn" onclick="toggleLanguage()" title="Switch Language / 切換語言">
                     🌐 English
-                </button>
-                <button class="btn btn-sm btn-outline" id="projectorBtn" onclick="toggleProjectorMode()">
-                    🖥️ 投影模式
                 </button>
             </div>
         </div>
@@ -1056,7 +1043,10 @@
         <!-- 手機版頂部快捷操作列（QR Code 分享 / 切換語言） -->
         <div class="mobile-quick-bar">
             <button class="btn btn-sm btn-primary" style="flex: 1;" id="mobileShareQrBtn" onclick="openShareModal()">
-                📱 掃碼分享 / 加入手機桌面
+                📱 掃碼分享 / 加入桌面
+            </button>
+            <button class="btn btn-sm btn-outline" id="mobileCloudSetupBtn" onclick="openCloudSetupModal()">
+                ☁️ 連線
             </button>
             <button class="btn btn-sm btn-outline" id="mobileLangSwitchBtn" onclick="toggleLanguage()">
                 🌐 EN
@@ -1091,7 +1081,7 @@
                     <div class="panel-header">
                         <h2 class="panel-title" id="courtsTitleText">🏟️ 場地即時戰況</h2>
                         <button class="btn btn-outline btn-sm" id="resetDemoBtn" onclick="resetDemoData()">
-                            🔄 重置範例資料
+                            🗑️ 清空場地與排隊
                         </button>
                     </div>
                     <div class="courts-grid" id="courtsContainer"></div>
@@ -1238,22 +1228,22 @@
             zh: {
                 pageTitle: '政大羽球野場排隊系統 | NCCU Badminton Queue',
                 headerTitle: '政大羽球野場排隊系統',
-                headerSubtitle: '體育館野場即時雙打報隊與場次輪替看板',
                 navBoard: '🏸 即時看板',
                 navHistory: '📋 完賽紀錄',
                 navRules: '📖 野場公約',
                 syncLive: '雲端即時同步中',
-                syncLocal: '本機模式',
+                syncLocal: '本機模式 (點連線設定啟用同步)',
+                cloudSetupBtn: '☁️ 連線設定',
+                mobileCloudSetupBtn: '☁️ 連線',
                 shareQrBtn: '📱 分享 / 加入桌面',
-                mobileShareQrBtn: '📱 掃碼分享 / 加入手機桌面',
+                mobileShareQrBtn: '📱 掃碼分享 / 加入桌面',
                 langSwitchBtn: '🌐 English',
                 mobileLangSwitchBtn: '🌐 EN',
-                projectorBtn: '🖥️ 投影模式',
                 statCourts: '使用中場地',
                 statQueue: '目前排隊組數',
                 teamUnit: '組',
                 courtsTitle: '🏟️ 場地即時戰況',
-                resetDemoBtn: '🔄 重置範例資料',
+                resetDemoBtn: '🗑️ 清空場地與排隊',
                 queuePanelTitle: '📝 現場報隊與排隊清單',
                 regFormTitle: '雙打組隊報隊（2 人一組）',
                 regFormSub: '多人手機即時同步',
@@ -1305,9 +1295,9 @@
                 modalCancel: '取消',
                 modalClose: '關閉',
                 modalContinue: '取消 / 繼續比賽',
-                modalConfirmReset: '確定重置',
-                resetModalTitle: '重置課堂展示資料',
-                resetModalBody: '這將會把所有連線手機上的場地、排隊名單與紀錄恢復成預設的展示狀態，確定要執行嗎？',
+                modalConfirmReset: '確定清空',
+                resetModalTitle: '清空全部場地與排隊',
+                resetModalBody: '這將會把所有連線手機上的場地、排隊名單與完賽紀錄全部清空，確定要執行嗎？',
                 finishModalTitle: (c) => `結算 ${c} 勝負（勝隊留場）`,
                 finishModalPrompt: '請點選本局獲勝的隊伍（勝隊將留在場上繼續迎戰）：',
                 teamWinBtn: (t) => `🏆 ${t} 獲勝`,
@@ -1364,22 +1354,22 @@
             en: {
                 pageTitle: 'NCCU Badminton Open Court Queue | 政大羽球野場排隊系統',
                 headerTitle: 'NCCU Badminton Open Court Queue',
-                headerSubtitle: 'Gymnasium Open Court Real-Time Doubles Queue & Rotation Board',
                 navBoard: '🏸 Live Board',
                 navHistory: '📋 Match History',
                 navRules: '📖 Court Rules',
                 syncLive: 'Live Cloud Sync',
-                syncLocal: 'Offline Mode',
+                syncLocal: 'Offline Mode (Setup Sync)',
+                cloudSetupBtn: '☁️ Cloud Setup',
+                mobileCloudSetupBtn: '☁️ Sync',
                 shareQrBtn: '📱 QR / Add to Home',
-                mobileShareQrBtn: '📱 Share QR / Add to Home Screen',
+                mobileShareQrBtn: '📱 Share QR / Add to Home',
                 langSwitchBtn: '🌐 繁體中文',
                 mobileLangSwitchBtn: '🌐 中文',
-                projectorBtn: '🖥️ Projector Mode',
                 statCourts: 'Active Courts',
                 statQueue: 'Teams in Queue',
                 teamUnit: 'Teams',
                 courtsTitle: '🏟️ Live Court Status',
-                resetDemoBtn: '🔄 Reset Demo Data',
+                resetDemoBtn: '🗑️ Clear All Courts & Queues',
                 queuePanelTitle: '📝 Doubles Sign-Up & Queues',
                 regFormTitle: 'Doubles Registration (2 Players / Team)',
                 regFormSub: 'Multi-Phone Real-Time Sync',
@@ -1431,9 +1421,9 @@
                 modalCancel: 'Cancel',
                 modalClose: 'Close',
                 modalContinue: 'Cancel / Keep Playing',
-                modalConfirmReset: 'Confirm Reset',
-                resetModalTitle: 'Reset Classroom Demo Data',
-                resetModalBody: 'This will restore all synced phones to default demo data. Continue?',
+                modalConfirmReset: 'Confirm Clear',
+                resetModalTitle: 'Clear All Courts & Queues',
+                resetModalBody: 'This will clear all courts, queues, and match history across synced phones. Continue?',
                 finishModalTitle: (c) => `Finish Match on ${c} (Winner Stays)`,
                 finishModalPrompt: 'Select the winning team (winners stay on court for the next match):',
                 teamWinBtn: (t) => `🏆 ${t} Wins`,
@@ -1541,16 +1531,16 @@
             document.documentElement.lang = currentLang === 'zh' ? 'zh-TW' : 'en';
             document.title = t('pageTitle');
             setText('headerTitleText', t('headerTitle'));
-            setText('headerSubtitleText', t('headerSubtitle'));
             setText('navBtnBoard', t('navBoard'));
             setText('navBtnHistory', t('navHistory'));
             setText('navBtnRules', t('navRules'));
             setText('syncStatusText', isCloudSynced ? t('syncLive') : t('syncLocal'));
+            setText('cloudSetupBtn', t('cloudSetupBtn'));
+            setText('mobileCloudSetupBtn', t('mobileCloudSetupBtn'));
             setText('shareQrBtn', t('shareQrBtn'));
             setText('mobileShareQrBtn', t('mobileShareQrBtn'));
             setText('langSwitchBtn', t('langSwitchBtn'));
             setText('mobileLangSwitchBtn', t('mobileLangSwitchBtn'));
-            setText('projectorBtn', t('projectorBtn'));
             setText('statLabelCourts', t('statCourts'));
             setText('statLabelQueue', t('statQueue'));
             setText('courtsTitleText', t('courtsTitle'));
@@ -1591,17 +1581,17 @@
         let isCloudSynced = false;
         let currentUser = null;
 
-        // 預設範例資料（雙場地各自獨立排隊序列，包含跨場重複報隊情境示範）
-        const defaultState = {
+        // 空白初始狀態（無預設範例資料）
+        const emptyState = {
             courts: [
                 {
                     id: 1,
                     name: '靠牆場',
-                    status: 'playing',
-                    level: '一般對抗局',
-                    teamA: ['林哲宇', '陳品妤'],
-                    teamB: ['張家豪', '吳亭萱'],
-                    startTime: Date.now() - (9 * 60 * 1000 + 25 * 1000)
+                    status: 'free',
+                    level: null,
+                    teamA: [],
+                    teamB: [],
+                    startTime: null
                 },
                 {
                     id: 2,
@@ -1614,71 +1604,48 @@
                 }
             ],
             queues: {
-                1: [
-                    {
-                        id: 'q-101',
-                        level: '一般對抗局',
-                        players: ['許皓翔', '蔡依琳'],
-                        createdAt: Date.now() - 600000
-                    },
-                    {
-                        id: 'q-102',
-                        level: '新手友善局',
-                        players: ['楊子賢', '蘇郁婷'],
-                        createdAt: Date.now() - 300000
-                    }
-                ],
-                2: [
-                    {
-                        id: 'q-201',
-                        level: '一般對抗局',
-                        players: ['林哲宇', '陳品妤'],
-                        createdAt: Date.now() - 500000
-                    },
-                    {
-                        id: 'q-202',
-                        level: '一般對抗局',
-                        players: ['洪偉哲', '宋佳恩'],
-                        createdAt: Date.now() - 250000
-                    },
-                    {
-                        id: 'q-203',
-                        level: '新手友善局',
-                        players: ['周柏宇', '鄭雅筑'],
-                        createdAt: Date.now() - 100000
-                    }
-                ]
+                1: [],
+                2: []
             },
-            history: [
-                {
-                    matchNo: '#02',
-                    courtName: '非靠牆場',
-                    level: '一般對抗局',
-                    players: '🏆 曾冠霖、柯佳伶 (勝) vs 廖俊傑、潘怡君',
-                    duration: '14分 20秒',
-                    endTime: '14:18'
-                },
-                {
-                    matchNo: '#01',
-                    courtName: '靠牆場',
-                    level: '新手友善局',
-                    players: '🏆 林哲宇、陳品妤 (勝) vs 邱柏均、游心怡',
-                    duration: '12分 05秒',
-                    endTime: '14:05'
-                }
-            ]
+            history: []
         };
 
-        let appState = JSON.parse(JSON.stringify(defaultState));
+        let appState = JSON.parse(JSON.stringify(emptyState));
+
+        // =========================================================================
+        // 【若要在 GitHub Pages 啟用多人手機即時同步】
+        // 請把從 Firebase 取得的 firebaseConfig 貼在下方引號或物件內（或在網頁點「☁️ 連線設定」貼上）
+        // =========================================================================
+        const CUSTOM_FIREBASE_CONFIG = null;
+        /* 範例格式：
+        const CUSTOM_FIREBASE_CONFIG = {
+            apiKey: "AIzaSy...",
+            authDomain: "xxx.firebaseapp.com",
+            projectId: "xxx",
+            storageBucket: "xxx.appspot.com",
+            messagingSenderId: "123456",
+            appId: "1:123456:web:abcdef"
+        };
+        */
+
+        function getActiveFirebaseConfig() {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                return JSON.parse(__firebase_config);
+            }
+            if (CUSTOM_FIREBASE_CONFIG && CUSTOM_FIREBASE_CONFIG.apiKey) {
+                return CUSTOM_FIREBASE_CONFIG;
+            }
+            return null;
+        }
 
         async function initCloudSync() {
             try {
-                if (typeof __firebase_config === 'undefined') {
+                const firebaseConfig = getActiveFirebaseConfig();
+                if (!firebaseConfig) {
                     updateSyncBadge(false);
                     return;
                 }
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'nccu-badminton-open-court';
 
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
@@ -2041,17 +2008,6 @@
             if (targetNav) targetNav.classList.add('active');
         }
 
-        function toggleProjectorMode() {
-            document.body.classList.toggle('projector-mode');
-            const isProj = document.body.classList.contains('projector-mode');
-            showToast(
-                isProj
-                    ? (currentLang === 'zh' ? '🖥️ 已開啟投影機大螢幕字體模式' : '🖥️ Projector large-text mode enabled')
-                    : (currentLang === 'zh' ? '已恢復標準檢視模式' : 'Standard view restored'),
-                'info'
-            );
-        }
-
         function resetDemoData() {
             openModal(
                 t('resetModalTitle'),
@@ -2062,59 +2018,61 @@
         }
 
         function confirmResetDemo() {
-            appState = JSON.parse(JSON.stringify(defaultState));
-            appState.courts[0].startTime = Date.now() - (9 * 60 * 1000 + 25 * 1000);
+            appState = JSON.parse(JSON.stringify(emptyState));
             saveState();
             renderAll();
             closeModal();
-            showToast(currentLang === 'zh' ? '🔄 已重置為課堂範例資料！' : '🔄 Demo data has been reset!', 'success');
+            showToast(currentLang === 'zh' ? '🗑️ 已清空全部場地與排隊名單！' : '🗑️ All courts and queues cleared!', 'success');
         }
 
-        function handleRegister(e) {
-            e.preventDefault();
-            const courtRadio = document.querySelector('input[name="targetCourt"]:checked');
-            const courtId = courtRadio ? parseInt(courtRadio.value, 10) : 1;
-            const courtDisplayName = t('courtNames')[courtId];
-
+        function handleRegister(event) {
+            event.preventDefault();
             const p1 = document.getElementById('p1Input').value.trim();
             const p2 = document.getElementById('p2Input').value.trim();
             const level = document.getElementById('levelSelect').value;
+            const targetCourtRadio = document.querySelector('input[name="targetCourt"]:checked');
+            const targetCourtId = targetCourtRadio ? parseInt(targetCourtRadio.value, 10) : 1;
 
-            if (!p1 || !p2) {
-                showToast(currentLang === 'zh' ? '⚠️ 雙打報隊請填寫兩位隊員姓名' : '⚠️ Please enter both players\' names', 'warning');
+            if (!p1 || !p2) return;
+            if (p1 === p2) {
+                showToast(currentLang === 'zh' ? '⚠️ 兩位隊員名字不能相同喔！' : '⚠️ Player names cannot be identical!', 'warning');
                 return;
             }
 
             const players = [p1, p2];
             const targetKey = getTeamKey(players);
-            const qList = appState.queues[courtId] || [];
+            const qList = appState.queues[targetCourtId] || [];
 
-            if (qList.some(q => getTeamKey(q.players) === targetKey)) {
+            if (qList.some(item => getTeamKey(item.players) === targetKey)) {
+                const cName = t('courtNames')[targetCourtId];
                 showToast(
                     currentLang === 'zh'
-                        ? `⚠️ ${p1} & ${p2} 已經在「${courtDisplayName}」排隊序列中！`
-                        : `⚠️ ${p1} & ${p2} are already in "${courtDisplayName}" queue!`,
+                        ? `⚠️ ${p1} & ${p2} 已經在「${cName}」排隊清單中了！`
+                        : `⚠️ ${p1} & ${p2} are already queued for ${cName}!`,
                     'warning'
                 );
                 return;
             }
 
-            qList.push({
-                id: 'q-' + Date.now() + '-' + Math.floor(Math.random() * 100),
-                level,
+            const newEntry = {
+                id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                 players,
+                level,
                 createdAt: Date.now()
-            });
+            };
 
+            appState.queues[targetCourtId].push(newEntry);
             document.getElementById('p1Input').value = '';
             document.getElementById('p2Input').value = '';
 
             saveState();
             renderAll();
+
+            const cName = t('courtNames')[targetCourtId];
             showToast(
                 currentLang === 'zh'
-                    ? `✅ 已加入「${courtDisplayName}」排隊（順位 #${qList.length}）`
-                    : `✅ Joined "${courtDisplayName}" queue (#${qList.length})`,
+                    ? `✅ 已將「${p1} & ${p2}」加入「${cName}」排隊序列！`
+                    : `✅ Added "${p1} & ${p2}" to ${cName} queue!`,
                 'success'
             );
         }
@@ -2122,106 +2080,107 @@
         function assignNextToCourt(courtId) {
             const court = appState.courts.find(c => c.id === courtId);
             if (!court) return;
-            const courtDisplayName = t('courtNames')[courtId];
+            const cName = t('courtNames')[court.id] || court.name;
 
             if (court.status === 'waiting_challenger') {
-                const res = popNextEligibleTeam(courtId);
-                if (!res.team) {
+                const { team, skippedTeams } = popNextEligibleTeam(courtId);
+                if (!team) {
+                    saveState();
+                    renderAll();
                     showToast(
                         currentLang === 'zh'
-                            ? `⚠️ 「${courtDisplayName}」目前沒有可出戰的補位隊伍`
-                            : `⚠️ No eligible challengers in "${courtDisplayName}" queue`,
+                            ? `⚠️ 「${cName}」目前沒有可出戰的補位隊伍`
+                            : `⚠️ No eligible challengers available for ${cName}`,
                         'warning'
                     );
-                    renderAll();
                     return;
                 }
-                court.teamB = res.team.players;
+                court.teamB = team.players;
                 court.status = 'playing';
                 court.startTime = Date.now();
+                if (!court.level) court.level = team.level;
+
                 saveState();
                 renderAll();
 
                 let msg = currentLang === 'zh'
-                    ? `🏸 「${res.team.players.join(' & ')}」補位進入${courtDisplayName}開打！`
-                    : `🏸 "${res.team.players.join(' & ')}" entered ${courtDisplayName} to play!`;
-                if (res.skippedTeams.length > 0) {
-                    const skippedNames = res.skippedTeams.map(s => s.team.players.join('&')).join('、');
+                    ? `🏸 「${team.players.join(' & ')}」補位上「${cName}」開打！`
+                    : `🏸 "${team.players.join(' & ')}" stepped onto ${cName}!`;
+                if (skippedTeams.length > 0) {
+                    const skippedStr = skippedTeams.map(s => s.team.players.join(' & ')).join('、');
                     msg += currentLang === 'zh'
-                        ? `（已自動跳過正在他場出戰的 ${skippedNames}）`
-                        : ` (Auto-skipped ${skippedNames})`;
+                        ? `（已自動跳過正在別場出戰的 ${skippedStr}）`
+                        : ` (Auto-skipped ${skippedStr})`;
                 }
                 showToast(msg, 'success');
                 return;
             }
 
             if (court.status === 'free') {
-                const firstRes = popNextEligibleTeam(courtId);
-                if (!firstRes.team) {
+                const first = popNextEligibleTeam(courtId);
+                if (!first.team) {
+                    saveState();
+                    renderAll();
                     showToast(
                         currentLang === 'zh'
-                            ? `⚠️ 「${courtDisplayName}」目前沒有可出戰的排隊隊伍`
-                            : `⚠️ No eligible teams in "${courtDisplayName}" queue`,
+                            ? `⚠️ 「${cName}」目前沒有可出戰的排隊隊伍`
+                            : `⚠️ No eligible teams in ${cName} queue`,
                         'warning'
                     );
-                    renderAll();
                     return;
                 }
 
-                const secondRes = popNextEligibleTeam(courtId);
-                const allSkipped = [...firstRes.skippedTeams, ...secondRes.skippedTeams];
+                const second = popNextEligibleTeam(courtId);
+                const allSkipped = [...first.skippedTeams, ...second.skippedTeams];
 
-                if (secondRes.team) {
-                    court.teamA = firstRes.team.players;
-                    court.teamB = secondRes.team.players;
-                    court.level = firstRes.team.level;
+                court.teamA = first.team.players;
+                court.level = first.team.level;
+
+                if (second.team) {
+                    court.teamB = second.team.players;
                     court.status = 'playing';
                     court.startTime = Date.now();
-                    saveState();
-                    renderAll();
-
-                    let msg = currentLang === 'zh'
-                        ? `🏸 ${courtDisplayName}開打：${court.teamA.join('&')} vs ${court.teamB.join('&')}`
-                        : `🏸 Match started on ${courtDisplayName}: ${court.teamA.join('&')} vs ${court.teamB.join('&')}`;
-                    if (allSkipped.length > 0) {
-                        const skippedNames = allSkipped.map(s => s.team.players.join('&')).join('、');
-                        msg += currentLang === 'zh'
-                            ? `（已跳過正在他場的 ${skippedNames}）`
-                            : ` (Auto-skipped ${skippedNames})`;
-                    }
-                    showToast(msg, 'success');
                 } else {
-                    court.teamA = firstRes.team.players;
                     court.teamB = [];
-                    court.level = firstRes.team.level;
                     court.status = 'waiting_challenger';
                     court.startTime = null;
-                    saveState();
-                    renderAll();
-                    showToast(
-                        currentLang === 'zh'
-                            ? `⏳ 「${court.teamA.join(' & ')}」已進場，等待${courtDisplayName}下一組報名補位`
-                            : `⏳ "${court.teamA.join(' & ')}" on court, waiting for 1 more team on ${courtDisplayName}`,
-                        'info'
-                    );
                 }
+
+                saveState();
+                renderAll();
+
+                let msg = second.team
+                    ? (currentLang === 'zh'
+                        ? `🏸 「${cName}」開打：${court.teamA.join(' & ')} vs ${court.teamB.join(' & ')}`
+                        : `🏸 Match started on ${cName}: ${court.teamA.join(' & ')} vs ${court.teamB.join(' & ')}`)
+                    : (currentLang === 'zh'
+                        ? `🏸 「${court.teamA.join(' & ')}」已上「${cName}」，等待另一組補位`
+                        : `🏸 "${court.teamA.join(' & ')}" on ${cName}, waiting for 1 more team`);
+
+                if (allSkipped.length > 0) {
+                    const skippedStr = allSkipped.map(s => s.team.players.join(' & ')).join('、');
+                    msg += currentLang === 'zh'
+                        ? `（已自動跳過別場出戰中的 ${skippedStr}）`
+                        : ` (Auto-skipped ${skippedStr})`;
+                }
+                showToast(msg, 'success');
             }
         }
 
-        function directPutOnCourt(courtId, queueId) {
+        function directPutOnCourt(courtId, queueItemId) {
             const court = appState.courts.find(c => c.id === courtId);
             const qList = appState.queues[courtId] || [];
-            const idx = qList.findIndex(q => q.id === queueId);
+            const idx = qList.findIndex(q => q.id === queueItemId);
             if (!court || idx === -1) return;
 
-            const item = qList[idx];
-            const busyCourt = getBusyCourtForTeam(item.players, courtId);
+            const candidate = qList[idx];
+            const busyCourt = getBusyCourtForTeam(candidate.players, courtId);
             if (busyCourt) {
                 const busyName = t('courtNames')[busyCourt.id] || busyCourt.name;
                 showToast(
                     currentLang === 'zh'
-                        ? `⚠️ 該隊伍正在「${busyName}」出戰中，無法同時上場！`
-                        : `⚠️ This team is currently playing on "${busyName}"!`,
+                        ? `⚠️ 該隊目前正在「${busyName}」出戰中，無法同時上場！`
+                        : `⚠️ This team is currently playing on ${busyName}!`,
                     'warning'
                 );
                 return;
@@ -2230,7 +2189,7 @@
             if (court.status === 'playing') {
                 showToast(
                     currentLang === 'zh'
-                        ? '⚠️ 此場地正在對戰中，請先結算本局勝負！'
+                        ? '⚠️ 該場地正在比賽中，請先結算勝負後再安排上場！'
                         : '⚠️ Court is currently in use. Finish the current match first!',
                     'warning'
                 );
@@ -2238,271 +2197,264 @@
             }
 
             qList.splice(idx, 1);
+            const cName = t('courtNames')[court.id] || court.name;
 
-            if (court.status === 'free') {
-                court.teamA = item.players;
-                court.teamB = [];
-                court.level = item.level;
-                court.status = 'waiting_challenger';
-                court.startTime = null;
-                showToast(
-                    currentLang === 'zh'
-                        ? `⏳ 「${item.players.join(' & ')}」已進場，請再選一組挑戰者上場`
-                        : `⏳ "${item.players.join(' & ')}" on court, select 1 challenger team`,
-                    'info'
-                );
-            } else if (court.status === 'waiting_challenger') {
-                court.teamB = item.players;
+            if (court.status === 'waiting_challenger') {
+                court.teamB = candidate.players;
                 court.status = 'playing';
                 court.startTime = Date.now();
-                showToast(
-                    currentLang === 'zh'
-                        ? `🏸 ${t('courtNames')[courtId]}雙打開打！`
-                        : `🏸 Doubles match started on ${t('courtNames')[courtId]}!`,
-                    'success'
-                );
+                if (!court.level) court.level = candidate.level;
+            } else {
+                court.teamA = candidate.players;
+                court.teamB = [];
+                court.level = candidate.level;
+                court.status = 'waiting_challenger';
+                court.startTime = null;
             }
 
             saveState();
             renderAll();
+            showToast(
+                currentLang === 'zh'
+                    ? `✅ 已安排「${candidate.players.join(' & ')}」上「${cName}」！`
+                    : `✅ Placed "${candidate.players.join(' & ')}" onto ${cName}!`,
+                'success'
+            );
         }
 
         function clearSingleTeamCourt(courtId) {
             const court = appState.courts.find(c => c.id === courtId);
             if (!court) return;
-            court.status = 'free';
-            court.level = null;
             court.teamA = [];
             court.teamB = [];
+            court.level = null;
+            court.status = 'free';
             court.startTime = null;
             saveState();
             renderAll();
-            showToast(
-                currentLang === 'zh'
-                    ? `已清空${t('courtNames')[courtId]}`
-                    : `Cleared ${t('courtNames')[courtId]}`,
-                'info'
-            );
         }
 
         function finishMatch(courtId) {
             const court = appState.courts.find(c => c.id === courtId);
             if (!court || court.status !== 'playing') return;
 
-            const courtDisplayName = t('courtNames')[courtId];
-            const teamAName = court.teamA.join(' & ');
-            const teamBName = court.teamB.join(' & ');
+            const cName = t('courtNames')[court.id] || court.name;
+            const teamAStr = court.teamA.join(' & ');
+            const teamBStr = court.teamB.join(' & ');
             const peek = peekNextEligibleTeam(courtId);
 
-            let skipNotice = '';
+            let skipHtml = '';
             if (peek.skippedNames.length > 0) {
-                skipNotice = t('finishSkipHtml', peek.skippedNames.join(', '));
+                skipHtml = t('finishSkipHtml', peek.skippedNames.map(escapeHTML).join('、'));
             }
 
-            const nextInfo = peek.team
-                ? t('finishNextReady', peek.team.players.join(' & '), skipNotice)
-                : t('finishNextEmpty', courtDisplayName);
+            const nextHint = peek.team
+                ? t('finishNextReady', escapeHTML(peek.team.players.join(' & ')), skipHtml)
+                : t('finishNextEmpty', escapeHTML(cName));
 
             openModal(
-                t('finishModalTitle', courtDisplayName),
+                t('finishModalTitle', cName),
                 `
-                    <p style="margin-bottom: 0.75rem;">${t('finishModalPrompt')}</p>
-                    <div class="winner-select-grid">
-                        <button type="button" class="winner-choice-btn" onclick="executeFinishMatch(${court.id}, 'A')">
-                            <span>${t('teamWinBtn', escapeHTML(teamAName))}</span>
-                            <span style="font-size:0.85rem; color:var(--primary-green);">${t('stayCourtTag')}</span>
+                    <p style="margin-bottom: 0.85rem; font-weight: 700;">${t('finishModalPrompt')}</p>
+                    <div class="winner-select-grid" style="margin-bottom: 1rem;">
+                        <button type="button" class="winner-choice-btn" onclick="executeFinishMatch(${courtId}, 'A')">
+                            <span>${t('teamWinBtn', escapeHTML(teamAStr))}</span>
+                            <span style="font-size: 0.8rem; color: var(--primary-green);">${t('stayCourtTag')}</span>
                         </button>
-                        <button type="button" class="winner-choice-btn" onclick="executeFinishMatch(${court.id}, 'B')">
-                            <span>${t('teamWinBtn', escapeHTML(teamBName))}</span>
-                            <span style="font-size:0.85rem; color:var(--primary-green);">${t('stayCourtTag')}</span>
+                        <button type="button" class="winner-choice-btn" onclick="executeFinishMatch(${courtId}, 'B')">
+                            <span>${t('teamWinBtn', escapeHTML(teamBStr))}</span>
+                            <span style="font-size: 0.8rem; color: var(--primary-green);">${t('stayCourtTag')}</span>
                         </button>
                     </div>
-                    <div style="margin-top: 1rem; padding: 0.75rem; background: #F4F5F7; border-radius: 8px; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
-                        ${nextInfo}
+                    <div style="background: #F8FAFC; padding: 0.7rem 0.85rem; border-radius: 10px; font-size: 0.85rem; border: 1px solid var(--border-color);">
+                        ${nextHint}
                     </div>
                 `,
-                `<button class="btn btn-outline" onclick="closeModal()">${t('modalContinue')}</button>`
+                `<button type="button" class="btn btn-outline" onclick="closeModal()">${t('modalContinue')}</button>`
             );
         }
 
         function executeFinishMatch(courtId, winnerSide) {
             const court = appState.courts.find(c => c.id === courtId);
-            if (!court) return;
+            if (!court || court.status !== 'playing') return;
 
-            const courtDisplayName = t('courtNames')[courtId];
-            const elapsedMs = Date.now() - court.startTime;
-            const mins = Math.floor(elapsedMs / 60000);
-            const secs = Math.floor((elapsedMs % 60000) / 1000);
-            const durationStr = currentLang === 'zh' ? `${mins}分 ${secs}秒` : `${mins}m ${secs}s`;
+            const cName = t('courtNames')[court.id] || court.name;
+            const winTeam = winnerSide === 'A' ? [...court.teamA] : [...court.teamB];
+            const loseTeam = winnerSide === 'A' ? [...court.teamB] : [...court.teamA];
 
+            const elapsedSec = court.startTime ? Math.max(1, Math.floor((Date.now() - court.startTime) / 1000)) : 60;
+            const mins = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+            const secs = String(elapsedSec % 60).padStart(2, '0');
             const now = new Date();
             const endTimeStr = now.toTimeString().slice(0, 5);
-            const matchNumber = `#${String(appState.history.length + 1).padStart(2, '0')}`;
-
-            const winners = winnerSide === 'A' ? court.teamA : court.teamB;
-            const losers = winnerSide === 'A' ? court.teamB : court.teamA;
 
             appState.history.unshift({
-                matchNo: matchNumber,
-                courtName: courtDisplayName,
+                matchNo: '#' + String(appState.history.length + 1).padStart(3, '0'),
+                courtName: cName,
                 level: court.level || '一般對抗局',
-                players: `🏆 ${winners.join('、')} (勝) vs ${losers.join('、')}`,
-                duration: durationStr,
+                players: `🏆 ${winTeam.join(' & ')}  vs  ${loseTeam.join(' & ')}`,
+                duration: `${mins}:${secs}`,
                 endTime: endTimeStr
             });
 
-            const res = popNextEligibleTeam(courtId);
-            if (res.team) {
-                court.teamA = winners;
-                court.teamB = res.team.players;
-                court.level = res.team.level;
+            const { team: nextChallenger, skippedTeams } = popNextEligibleTeam(courtId);
+            court.teamA = winTeam;
+
+            if (nextChallenger) {
+                court.teamB = nextChallenger.players;
                 court.status = 'playing';
                 court.startTime = Date.now();
-                showToast(
-                    currentLang === 'zh'
-                        ? `🏆 「${winners.join('&')}」衛冕留場！新挑戰者「${res.team.players.join('&')}」上場開打！`
-                        : `🏆 "${winners.join('&')}" stay on court! Challengers "${res.team.players.join('&')}" up next!`,
-                    'success'
-                );
+                court.level = nextChallenger.level;
             } else {
-                court.teamA = winners;
                 court.teamB = [];
                 court.status = 'waiting_challenger';
                 court.startTime = null;
+            }
+
+            saveState();
+            renderAll();
+            closeModal();
+
+            let msg = nextChallenger
+                ? (currentLang === 'zh'
+                    ? `🏆 「${winTeam.join(' & ')}」留場衛冕，迎戰「${nextChallenger.players.join(' & ')}」！`
+                    : `🏆 "${winTeam.join(' & ')}" stays on court to face "${nextChallenger.players.join(' & ')}"!`)
+                : (currentLang === 'zh'
+                    ? `🏆 「${winTeam.join(' & ')}」留場等待下一組挑戰者！`
+                    : `🏆 "${winTeam.join(' & ')}" stays on court awaiting challengers!`);
+
+            if (skippedTeams.length > 0) {
+                const skippedStr = skippedTeams.map(s => s.team.players.join(' & ')).join('、');
+                msg += currentLang === 'zh'
+                    ? `（已自動跳過正在別場出戰的 ${skippedStr}）`
+                    : ` (Auto-skipped ${skippedStr})`;
+            }
+            showToast(msg, 'success');
+        }
+
+        function removeQueueItem(courtId, itemId) {
+            const qList = appState.queues[courtId] || [];
+            const idx = qList.findIndex(item => item.id === itemId);
+            if (idx !== -1) {
+                const removed = qList.splice(idx, 1)[0];
+                saveState();
+                renderAll();
                 showToast(
                     currentLang === 'zh'
-                        ? `🏆 「${winners.join('&')}」獲勝留場，等待${courtDisplayName}下一組挑戰者`
-                        : `🏆 "${winners.join('&')}" stay on court, awaiting challengers on ${courtDisplayName}`,
+                        ? `🗑️ 已移除排隊：${removed.players.join(' & ')}`
+                        : `🗑️ Removed from queue: ${removed.players.join(' & ')}`,
                     'info'
                 );
             }
-
-            closeModal();
-            saveState();
-            renderAll();
-        }
-
-        function removeQueueItem(courtId, queueId) {
-            const qList = appState.queues[courtId] || [];
-            appState.queues[courtId] = qList.filter(item => item.id !== queueId);
-            saveState();
-            renderAll();
-            showToast(currentLang === 'zh' ? '已從該場排隊序列中移除' : 'Removed from court queue', 'info');
         }
 
         function clearHistory() {
             appState.history = [];
             saveState();
-            renderAll();
-            showToast(currentLang === 'zh' ? '已清空完賽紀錄' : 'Match history cleared', 'info');
+            renderHistory();
+            showToast(currentLang === 'zh' ? '🗑️ 已清空完賽紀錄' : '🗑️ Match history cleared', 'info');
         }
 
-        /* =========================================
-           4. 即時時鐘與場地計時器 (Timers)
-           ========================================= */
         function updateTimers() {
-            const now = new Date();
             const clockEl = document.getElementById('clockDisplay');
             if (clockEl) {
-                clockEl.textContent = now.toTimeString().slice(0, 8);
+                clockEl.textContent = new Date().toTimeString().slice(0, 8);
             }
 
-            appState.courts.forEach(court => {
-                if (court.status === 'playing' && court.startTime) {
-                    const timerEl = document.getElementById(`timer-${court.id}`);
-                    if (!timerEl) return;
-
-                    const diffSec = Math.max(0, Math.floor((Date.now() - court.startTime) / 1000));
-                    const m = String(Math.floor(diffSec / 60)).padStart(2, '0');
-                    const s = String(diffSec % 60).padStart(2, '0');
-
-                    if (diffSec >= 15 * 60) {
-                        timerEl.classList.add('overtime');
-                        timerEl.textContent = `⏱️ ${m}:${s} ${t('overtimeSuffix')}`;
-                    } else {
-                        timerEl.classList.remove('overtime');
-                        timerEl.textContent = `⏱️ ${m}:${s}`;
-                    }
+            document.querySelectorAll('.match-timer').forEach(el => {
+                const start = parseInt(el.getAttribute('data-start'), 10);
+                if (!start || isNaN(start)) return;
+                const diffSec = Math.max(0, Math.floor((Date.now() - start) / 1000));
+                const mins = String(Math.floor(diffSec / 60)).padStart(2, '0');
+                const secs = String(diffSec % 60).padStart(2, '0');
+                el.textContent = `⏱️ ${mins}:${secs}`;
+                if (diffSec >= 1200) {
+                    el.classList.add('overtime');
+                } else {
+                    el.classList.remove('overtime');
                 }
             });
         }
 
-        /* =========================================
-           5. Modal 對話框與 Toast 通知系統
-           ========================================= */
-        function ensureModalElements() {
-            let modalEl = document.getElementById('customModal');
-            if (!modalEl) {
-                modalEl = document.createElement('div');
-                modalEl.id = 'customModal';
-                modalEl.style.cssText = 'position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 1rem;';
-                modalEl.onclick = (e) => { if (e.target === modalEl) closeModal(); };
-                modalEl.innerHTML = `
-                    <div style="background: #ffffff; border-radius: 16px; width: 100%; max-width: 460px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15); overflow: hidden;">
-                        <div style="padding: 1.1rem 1.25rem; border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; background: #F8FAFC;">
-                            <h3 id="modalTitle" style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #0F172A;"></h3>
-                            <button type="button" onclick="closeModal()" style="background: none; border: none; font-size: 1.25rem; color: #64748B; cursor: pointer; padding: 0.2rem 0.4rem;">✕</button>
-                        </div>
-                        <div id="modalBody" style="padding: 1.25rem; color: #334155; font-size: 0.95rem; max-height: 75vh; overflow-y: auto;"></div>
-                        <div id="modalFooter" style="padding: 0.9rem 1.25rem; border-top: 1px solid #E2E8F0; display: flex; justify-content: flex-end; gap: 0.5rem; background: #F8FAFC;"></div>
-                    </div>
-                `;
-                document.body.appendChild(modalEl);
-            }
-            return modalEl;
+        function openShareModal() {
+            const currentUrl = window.location.href;
+            openModal(
+                t('shareModalTitle'),
+                t('shareModalBody', currentUrl),
+                `<button type="button" class="btn btn-primary" onclick="closeModal()">${t('modalClose')}</button>`
+            );
         }
 
-        function openModal(title, bodyHTML, footerHTML) {
-            const modalEl = ensureModalElements();
+        function openModal(title, bodyHtml, footerHtml) {
+            const modal = document.getElementById('customModal');
             const titleEl = document.getElementById('modalTitle');
             const bodyEl = document.getElementById('modalBody');
             const footerEl = document.getElementById('modalFooter');
+            if (!modal || !titleEl || !bodyEl || !footerEl) return;
 
-            if (titleEl) titleEl.textContent = title;
-            if (bodyEl) bodyEl.innerHTML = bodyHTML;
-            if (footerEl) footerEl.innerHTML = footerHTML;
-            if (modalEl) {
-                modalEl.style.display = 'flex';
-                modalEl.classList.add('open');
-            }
+            titleEl.textContent = title;
+            bodyEl.innerHTML = bodyHtml;
+            footerEl.innerHTML = footerHtml || '';
+            modal.style.display = 'flex';
         }
 
         function closeModal() {
-            const modalEl = document.getElementById('customModal');
-            if (modalEl) {
-                modalEl.style.display = 'none';
-                modalEl.classList.remove('open');
-            }
+            const modal = document.getElementById('customModal');
+            if (modal) modal.style.display = 'none';
         }
 
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
+            if (!container) return;
             const toast = document.createElement('div');
             toast.className = 'toast';
-
-            if (type === 'success') toast.style.borderLeftColor = 'var(--primary-green)';
-            if (type === 'warning') toast.style.borderLeftColor = 'var(--warning-amber)';
-            if (type === 'info') toast.style.borderLeftColor = 'var(--accent-blue)';
-
+            if (type === 'warning') toast.style.borderLeftColor = '#FF991F';
+            if (type === 'error') toast.style.borderLeftColor = '#9E1B32';
             toast.textContent = message;
             container.appendChild(toast);
 
             setTimeout(() => {
                 toast.style.opacity = '0';
                 toast.style.transform = 'translateX(20px)';
-                toast.style.transition = 'all 0.3s ease';
-                setTimeout(() => toast.remove(), 300);
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
             }, 3400);
         }
 
-        /* =========================================
-           6. QR Code 分享與加入手機桌面功能
-           ========================================= */
-        function openShareModal() {
-            const currentUrl = window.location.href;
+        function openCloudSetupModal() {
+            const statusHtml = isCloudSynced
+                ? `<div style="background: #E3FCEF; color: #006644; padding: 0.75rem; border-radius: 10px; font-weight: 800; margin-bottom: 0.85rem;">✅ 目前已成功連線至雲端即時資料庫！所有手機畫面皆會自動同步。</div>`
+                : `<div style="background: #FFFAE6; color: #7A4F01; padding: 0.75rem; border-radius: 10px; font-weight: 700; margin-bottom: 0.85rem;">⚠️ 目前在 GitHub Pages 上處於「單機本機模式」（各自手機資料不會互通）。</div>`;
+
+            const bodyHtml = currentLang === 'zh' ? `
+                ${statusHtml}
+                <div style="font-size: 0.88rem; line-height: 1.6; color: #334155;">
+                    <p style="font-weight: 800; margin-bottom: 0.4rem;">如何 3 分鐘免費開啟「多人手機即時同步」？</p>
+                    <ol style="padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.45rem;">
+                        <li>前往 <strong>Firebase Console</strong>（console.firebase.google.com）免費建立一個專案。</li>
+                        <li>左側點選 <strong>Build ➔ Authentication</strong>，啟用 <strong>Anonymous（匿名登入）</strong>。</li>
+                        <li>左側點選 <strong>Build ➔ Firestore Database</strong>，建立資料庫（選測試模式 Test mode 即可）。</li>
+                        <li>點左上角齒輪 <strong>專案設定 ➔ 新增應用程式（網頁 &lt;/&gt;）</strong>，複製畫面上出現的 <code>firebaseConfig = { ... }</code> 整段內容。</li>
+                        <li>打開 GitHub 上的 <code>index.html</code>，找到 <code>CUSTOM_FIREBASE_CONFIG = null;</code>，把 <code>null</code> 換成剛剛複製的大括號內容並儲存即可永久全校同步！</li>
+                    </ol>
+                </div>
+            ` : `
+                ${statusHtml}
+                <div style="font-size: 0.88rem; line-height: 1.6; color: #334155;">
+                    <p style="font-weight: 800; margin-bottom: 0.4rem;">How to enable free Multi-Phone Real-Time Sync:</p>
+                    <ol style="padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.45rem;">
+                        <li>Create a free project at <strong>Firebase Console</strong> (console.firebase.google.com).</li>
+                        <li>Go to <strong>Build ➔ Authentication</strong> and enable <strong>Anonymous</strong> sign-in.</li>
+                        <li>Go to <strong>Build ➔ Firestore Database</strong> and create a database in Test Mode.</li>
+                        <li>Go to <strong>Project Settings ➔ Add Web App (&lt;/&gt;)</strong> and copy the <code>firebaseConfig</code> object.</li>
+                        <li>In your GitHub <code>index.html</code>, replace <code>CUSTOM_FIREBASE_CONFIG = null;</code> with your config object and commit!</li>
+                    </ol>
+                </div>
+            `;
+
             openModal(
-                t('shareModalTitle'),
-                t('shareModalBody', currentUrl),
+                currentLang === 'zh' ? '☁️ 多人手機即時連線設定說明' : '☁️ Multi-Phone Cloud Sync Setup',
+                bodyHtml,
                 `<button class="btn btn-primary" onclick="closeModal()">${t('modalClose')}</button>`
             );
         }
@@ -2525,9 +2477,9 @@
             selectLanguage,
             toggleLanguage,
             switchTab,
-            toggleProjectorMode,
             resetDemoData,
             confirmResetDemo,
+            openCloudSetupModal,
             handleRegister,
             assignNextToCourt,
             directPutOnCourt,
